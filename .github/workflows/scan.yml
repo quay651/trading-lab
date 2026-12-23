@@ -60,6 +60,8 @@ jobs:
           git -c user.name=scanner -c user.email=scanner@users.noreply.github.com commit -qm "Track record $(TZ=America/New_York date '+%b %d %H:%M') ET"
           git push -q origin tracker
       - name: Publish the app
+        id: app
+        continue-on-error: true
         if: steps.when.outputs.mode != 'skip' && env.HAS_APP == 'true'
         env:
           APP_TOKEN: ${{ secrets.APP_TOKEN }}
@@ -83,6 +85,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python alerts.py
+      - name: Say so if the app didn't update
+        if: steps.app.outcome == 'failure'
+        run: |
+          echo "::error::The app didn't update. Check that the trading-app repo exists and that APP_TOKEN hasn't expired."
+          exit 1
       - uses: actions/cache/save@v5
         if: always() && steps.when.outputs.mode != 'skip' && hashFiles('cache/*.pkl') != ''
         with:
