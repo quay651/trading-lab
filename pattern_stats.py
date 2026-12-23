@@ -12,6 +12,7 @@ import numpy as np
 from patterns import PATTERNS, find
 
 HOLD, TARGET, COST, TWINS = 40, 2.0, 0.0005, 10
+QUIET = 0.002      # a stock moving under 0.2% a day (a buyout waiting to close) can't be traded this way
 
 
 def trade(s, i, stop_dist, cost=COST):
@@ -44,6 +45,8 @@ def backtest(stocks, cost=COST, seed=1):
         if i >= len(s.c):
             continue
         a = atrs[k][q.hit]
+        if a < QUIET * s.c[q.hit]:
+            continue
         dist = float(np.clip(s.o[i] - s.l[max(0, i - 10):i].min(), a, 4 * a))
         got = trade(s, i, dist, cost)
         if not got:
@@ -54,6 +57,8 @@ def backtest(stocks, cost=COST, seed=1):
             t = stocks[m]
             x = int(np.searchsorted(t.d, s.d[i]))
             if m == k or x < 25 or x >= len(t.d) or t.d[x] != s.d[i]:
+                continue
+            if atrs[m][x - 1] < QUIET * t.c[x - 1]:
                 continue
             g = trade(t, x, dist / a * atrs[m][x - 1], cost)
             if g:

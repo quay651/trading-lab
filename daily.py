@@ -156,11 +156,21 @@ def load_csv(path):
 
 
 def to_stocks(df, names):
-    out = []
+    """Rows with no trading are dropped, and so is everything before a frozen stretch
+    (5 days in a row with no range), which is filler rather than real prices."""
+    out, trimmed = [], []
     for s, g in df.groupby("sym"):
+        g = g[(g.v > 0) & (g.l > 0)]
+        flat = (g.h <= g.l).to_numpy()
+        run = np.flatnonzero(np.convolve(flat, np.ones(5), "valid") == 5) if len(flat) >= 5 else []
+        if len(run):
+            g = g.iloc[run[-1] + 5:]
+            trimmed.append(s)
         if len(g) >= 150:
             out.append(Stock(s, names.get(s, s), g.d.to_numpy("datetime64[D]"),
                              *(g[k].to_numpy(float) for k in COLS)))
+    if trimmed:
+        print(f"  Dropped frozen early prices for: {', '.join(trimmed)}")
     return out
 
 

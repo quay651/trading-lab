@@ -60,6 +60,24 @@ def test_trade_fills():
     assert ps.trade(_flat(), 30, 5, 0) is None              # 40 days haven't passed yet
 
 
+def test_frozen_prices():
+    """Filler data must not reach the backtest or produce infinite results."""
+    import pandas as pd
+    stocks = daily.sample(40, 700, 8)
+    rows = []
+    for k, s in enumerate(stocks):
+        df = pd.DataFrame(dict(sym=s.sym, d=s.d.astype(str), o=s.o, h=s.h, l=s.l, c=s.c, v=s.v))
+        if k < 5:
+            df.loc[:300, ["o", "h", "l", "c"]] = 25.0
+        rows.append(df)
+    clean = daily.to_stocks(pd.concat(rows), {})
+    assert min(len(s.c) for s in clean) == 399
+    for s in stocks[5:10]:                                  # nearly frozen, so it isn't trimmed
+        for x in (s.o, s.h, s.l, s.c):
+            x[300:400] = 25 + (x[300:400] - x[300]) * 1e-9
+    assert np.isfinite([[r["r"], r["random_r"]] for r in ps.backtest(stocks)]).all()
+
+
 def test_noise_is_rejected():
     sc = ps.scores(ps.backtest(daily.sample(400, 1250, 9)[:-2]))
     assert not [k for k in PATTERNS if sc[k]["code"] == "pass"], sc
