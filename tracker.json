@@ -1,0 +1,14 @@
+[
+ {
+  "id": "WELL Cup and handle 2026-12-22",
+  "sym": "WELL",
+  "kind": "Cup and handle",
+  "seen": "2026-12-22",
+  "trigger": 258.23,
+  "close": 258.57,
+  "warnings": [
+   "Breakout volume was 0.9 times normal, which is weak"
+  ],
+  "status": "waiting"
+ }
+]
