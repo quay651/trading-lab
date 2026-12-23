@@ -57,6 +57,7 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--pen);margin:
 .scroll{overflow-x:auto;margin:10px -18px 0;padding:0 18px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 16px;border-bottom:1px solid var(--rule);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}th{color:var(--soft);font-weight:400}
 .sec{padding-top:30px}.sec h2{font-size:24px;margin-bottom:8px}.sec p+p{margin-top:8px}
 .vs{display:grid;gap:12px;margin:18px 0 6px}.vs .t{display:flex;justify-content:space-between;gap:12px}.vs .g{height:16px;position:relative;border-left:0}.vs .g i{position:absolute;top:0;bottom:0;background:var(--pen)}.vs .g.r i{background:var(--soft)}.vs .g::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink)}
+#spy .wrap{margin:0 auto}#spy .rowhead{max-width:760px;margin:0 auto}#spy details{margin-top:12px}#spy summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--pen);font-weight:600}#spy>.ctl,#spy>.read{max-width:760px;margin:0 auto}
 #lock{max-width:420px;margin:0 auto;padding:18vh 22px 40px}#lock h1{margin-bottom:12px}#lock form{display:grid;gap:12px;margin-top:22px}
 #lock input[type=password]{height:52px;border:1.5px solid var(--line);border-radius:6px;padding:0 14px;background:var(--pad);font-size:18px}
 #lock button{height:52px;background:var(--ink);color:var(--sheet);border-radius:6px;font-weight:600}#lock label.keep{display:flex;gap:10px;align-items:center;min-height:44px}#lock .keep input{width:22px;height:22px;accent-color:var(--pen)}#err{color:var(--stop);min-height:1.5em}
@@ -85,6 +86,39 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
  STAGE={Live:'Above trigger now',Breakout:'Broke out',Close:'Close',Forming:'Forming'};
 let risk=store.get('risk',25);
 
+/* ---- SPY, open to close ---- */
+let SPY=null,spyView='day';
+const clock=t=>`${(t/60|0)%12||12}:${String(t%60).padStart(2,'0')}`,etNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));return{day:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}},
+ chg=(a,b)=>{const v=a/b-1,z=Math.abs(v)<5e-5;return `<b style="color:var(--${z?'ink':v>0?'goal':'stop'})">${z?'flat':(v>0?'up ':'down ')+(Math.abs(v)*100).toFixed(2)+'%'}</b>`};
+function spyBox(){if(!SPY)return '';const B=SPY.bars,o=B[0][1],c=B.at(-1)[4],p=SPY.days.at(-2),n=etNow(),live=SPY.day==n.day&&n.min<SPY.close,age=Math.round((Date.now()-new Date(SPY.updated))/6e4),last=Math.min(B.at(-1)[0]+5,SPY.close);
+ const st=live?`Market open. Price from about ${clock(Math.min(last,n.min))}.${age>45?` That's ${age} minutes old, because GitHub is running late.`:''}`:SPY.day==n.day?'Closed for the day.':`${new Date(SPY.day+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}, open to close. The next session shows here after it opens.`;
+ return `<section id="spy" aria-label="SPY today"><div class="rowhead"><h1 class="tk" style="font-size:44px;margin:0">SPY</h1><span class="price" style="font-size:34px">${c.toFixed(2)}</span></div>
+ <p class="wrap">${chg(c,o)} since the open${p?`, ${chg(c,p[4])} on the day`:''}</p><p class="wrap soft small">${st}</p>
+ <div class="pad" id="spyc"></div><p class="read" id="spyr">Touch the chart to read a price.</p>
+ <div class="ctl"><div role="group" aria-label="SPY chart">${[['day','Open to close'],['six','6 months']].map(([k,t])=>`<button data-spy="${k}" aria-pressed="${k==spyView}">${t}</button>`).join('')}</div></div>
+ <div class="wrap"><dl style="margin:4px 0 0"><dt>Open</dt><dd>${o.toFixed(2)}</dd><dt>High</dt><dd>${Math.max(...B.map(b=>b[2])).toFixed(2)}</dd><dt>Low</dt><dd>${Math.min(...B.map(b=>b[3])).toFixed(2)}</dd><dt>${live?'Now':'Close'}</dt><dd>${c.toFixed(2)}</dd></dl>
+ <details id="spyd"><summary>Last 10 days, open to close</summary><div class="scroll"><table><tr><th>Day</th><th>Open</th><th>Close</th><th>Change</th></tr>${SPY.days.slice(-10).reverse().map(d=>`<tr><td>${day(d[0])}</td><td>${d[1].toFixed(2)}</td><td>${d[4].toFixed(2)}</td><td>${chg(d[4],d[1])}</td></tr>`).join('')}</table></div></details></div></section>`}
+function spyDraw(){const h=$('#spyc');if(!h||!SPY)return;const r=$('#spyr'),H=innerWidth<560?230:280;
+ if(spyView=='six'){const k=i=>SPY.days.map(d=>d[i]);D.series._SPY={name:'',d:k(0),o:k(1),h:k(2),l:k(3),c:k(4),v:k(5)};chart(h,'_SPY',null,{h:H,bars:126,read:r});return}
+ h.innerHTML='';const B=SPY.bars,W=h.clientWidth,pr=70,pw=W-pr,T=16,Bt=H-26,n=(SPY.close-570)/5,bw=pw/n,x=t=>3+((t-570)/5+.5)*bw,prev=SPY.days.at(-2)?.[4];
+ let pv=0,vv=0;const vw=B.map(b=>{pv+=(b[2]+b[3]+b[4])/3*b[5];vv+=b[5];return vv?pv/vv:b[4]});
+ let hi=Math.max(...B.map(b=>b[2])),lo=Math.min(...B.map(b=>b[3]));const sp=hi-lo||1;if(prev&&prev<hi+sp&&prev>lo-sp){hi=Math.max(hi,prev);lo=Math.min(lo,prev)}
+ const y=v=>T+(hi-v)/(hi-lo||1)*(Bt-T-8),g=el('svg',{viewBox:`0 0 ${W} ${H}`,height:H,role:'img','aria-label':'SPY in 5-minute bars from the open to the close'},h),w=Math.max(1,bw*.62);
+ let wick='',dn='',up='';B.forEach(b=>{const X=x(b[0]),t=y(Math.max(b[1],b[4])),m=Math.max(t+1,y(Math.min(b[1],b[4]))),q=`M${(X-w/2).toFixed(1)} ${t.toFixed(1)}h${w.toFixed(1)}V${m.toFixed(1)}h${(-w).toFixed(1)}z`;wick+=`M${X.toFixed(1)} ${y(b[2]).toFixed(1)}V${t.toFixed(1)}M${X.toFixed(1)} ${m.toFixed(1)}V${y(b[3]).toFixed(1)}`;b[4]>=b[1]?up+=q:dn+=q});
+ if(prev&&prev<=hi&&prev>=lo)el('line',{x1:0,x2:pw,y1:y(prev),y2:y(prev),style:'stroke:var(--soft)','stroke-dasharray':'6 5'},g);
+ el('path',{d:wick,style:'stroke:var(--ink);fill:none'},g);el('path',{d:dn,style:'fill:var(--ink)'},g);el('path',{d:up,style:'fill:var(--pad);stroke:var(--ink);stroke-width:1'},g);
+ el('path',{d:vw.map((v,i)=>(i?'L':'M')+x(B[i][0]).toFixed(1)+' '+y(v).toFixed(1)).join(''),class:'pen','stroke-width':2},g);
+ [570,...(SPY.close>800?[660,750,840]:[640,710]),SPY.close].forEach((t,i,a)=>el('text',{x:i==a.length-1?pw:i?x(t):2,y:H-8,'text-anchor':i==a.length-1?'end':i?'middle':'start'},g).textContent=clock(t));
+ const L=[['Now',B.at(-1)[4],'ink'],['Avg price',vw.at(-1),'pen'],...(prev&&prev<=hi&&prev>=lo?[['Last close',prev,'soft']]:[])].map(l=>({t:l[0],v:l[1],c:l[2],y:y(l[1])})).sort((a,b)=>a.y-b.y);
+ for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<30)L[i].y=L[i-1].y+30;const over=L.at(-1).y-(H-34);if(over>0)L.forEach(l=>l.y-=over);
+ L.forEach(l=>{el('text',{x:pw+5,y:l.y-2,style:`fill:var(--${l.c})`},g).textContent=l.t;el('text',{x:pw+5,y:l.y+12,class:'lv',style:`fill:var(--${l.c})`},g).textContent=l.v.toFixed(2)});
+ const c=el('line',{y1:6,y2:Bt,style:'stroke:var(--ink);opacity:0'},g);g.onpointermove=g.onpointerdown=e=>{const t=570+5*Math.floor((e.clientX-g.getBoundingClientRect().left)/bw),b=B.reduce((a,b)=>Math.abs(b[0]-t)<Math.abs(a[0]-t)?b:a);c.setAttribute('x1',x(b[0]));c.setAttribute('x2',x(b[0]));c.style.opacity=.55;r.textContent=`${clock(b[0])}: open ${b[1].toFixed(2)}, high ${b[2].toFixed(2)}, low ${b[3].toFixed(2)}, close ${b[4].toFixed(2)}`};
+ g.onpointerleave=()=>{c.style.opacity=0;r.textContent='Touch the chart to read a price.'}}
+let spyIv='';
+async function spyLoad(){if(INLINE||!key)return;try{const r=await fetch(new URLSearchParams(location.search).get('local')?'spy.json':DATA.replace('/site/data.json','/spy/spy.json'),{cache:'no-store'});if(!r.ok)return;const b=await r.json();if(b.iv==spyIv)return;SPY=await open_(key,b);spyIv=b.iv;spyShow()}catch{}}
+function spyShow(){const s=$('#spyslot');if(!s)return;const op=$('#spyd')?.open;s.innerHTML=spyBox();if($('#spyd'))$('#spyd').open=!!op;s.querySelectorAll('[data-spy]').forEach(b=>b.onclick=()=>{spyView=b.dataset.spy;s.querySelectorAll('[data-spy]').forEach(c=>c.setAttribute('aria-pressed',c==b));$('#spyr').textContent='Touch the chart to read a price.';spyDraw()});spyDraw();if($('#spyc'))spyRO.observe($('#spyc'))}
+const spyRO=new ResizeObserver(es=>es.forEach(e=>{const p=e.target;if(p.isConnected&&p.clientWidth&&+p.dataset.w!=p.clientWidth){p.dataset.w=p.clientWidth;spyDraw()}}));
+
 /* ---- opening the locked file ---- */
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt());
 const db=f=>new Promise((ok,no)=>{const r=indexedDB.open('trading-lab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('k','readwrite'),x=f(t.objectStore('k'));t.oncomplete=()=>ok(x.result);t.onerror=()=>no(t.error)}});
@@ -105,7 +139,7 @@ $('#lf').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';$('#go')
  catch{$('#err').textContent="That key didn't work. Check for typos and try again."}
  $('#go').disabled=false;$('#go').textContent='Open'};
 async function refresh(){if(INLINE||!key)return;try{const b=await fetchBox();if(b.iv==box.iv)return;box=b;D=await open_(key,b);const y=scrollY;render();scrollTo(0,y)}catch{}}
-document.addEventListener('visibilitychange',()=>document.hidden||refresh());setInterval(refresh,3e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();spyLoad()}});setInterval(refresh,3e5);setInterval(()=>document.hidden||spyLoad(),6e4);
 
 /* ---- chart ---- */
 const NS='http://www.w3.org/2000/svg',el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
@@ -151,7 +185,7 @@ function render(){const v=$('#view');document.querySelectorAll('nav button').for
  v.innerHTML={setups,watch,record}[tab]();wire();if(cur!=null)detail(cur,false)}
 function setups(){const n=k=>D.setups.filter(s=>s.stage==k).length,ks=Object.keys(STAGE).filter(k=>k!='Live'||D.live);
  const top=D.live&&n('Live')?`${n('Live')} above their trigger right now`:`${n('Breakout')} breakouts, ${n('Close')} close`;
- return `<header class="wrap"><h1>${top}</h1><p class="soft">${when()}. Fewest warnings first, which isn't a prediction.</p>${stale()?`<p class="stale">${stale()}</p>`:''}</header>
+ return `<div id="spyslot"></div><header class="wrap"${SPY?' style="padding-top:34px"':''}><h1>${top}</h1><p class="soft">${when()}. Fewest warnings first, which isn't a prediction.</p>${stale()?`<p class="stale">${stale()}</p>`:''}</header>
  <div class="bar" role="group" aria-label="Stage">${[['','All '+D.setups.length],...ks.map(k=>[k,STAGE[k]+' '+n(k)])].map(([k,t])=>`<button data-stage="${k}" aria-pressed="${k==stage}">${t}</button>`).join('')}</div>
  <div class="tools"><input id="q" type="search" placeholder="Find a stock" aria-label="Find a stock" value="${esc(q)}" autocomplete="off"><select id="k" aria-label="Pattern"><option value="">All patterns</option>${Object.keys(D.patterns).map(k=>`<option${k==kind?' selected':''}>${k}</option>`).join('')}</select></div><div id="list"></div>`}
 function list(){const z=q.trim().toLowerCase(),f=D.setups.map((s,i)=>[s,i]).filter(([s])=>(!stage||s.stage==stage)&&(!kind||s.kind==kind)&&(!z||s.sym.toLowerCase().startsWith(z)||D.series[s.sym].name.toLowerCase().includes(z)));
@@ -191,10 +225,10 @@ function close_(){const was=cur;cur=null;$('#detail').hidden=true;$('#app').clas
 function openD(i){if(cur==null)history.pushState({d:1},'');detail(i)}
 addEventListener('popstate',()=>{if(cur!=null)close_()});addEventListener('keydown',e=>{if(e.key=='Escape'&&cur!=null)$('#back').click()});
 function wire(){const v=$('#view');v.onclick=e=>{const o=e.target.closest('[data-open],[data-sym]');if(o)return openD(o.dataset.open?+o.dataset.open:o.dataset.sym);const b=e.target.closest('[data-stage]');if(b){stage=b.dataset.stage;shown=8;v.querySelectorAll('[data-stage]').forEach(c=>c.setAttribute('aria-pressed',c==b));list()}};
- if(tab=='setups'){$('#q').oninput=e=>{q=e.target.value;shown=8;list()};$('#k').onchange=e=>{kind=e.target.value;shown=8;list()};list()}else v.querySelectorAll('.pad').forEach(p=>io.observe(p));
+ if(tab=='setups'){$('#q').oninput=e=>{q=e.target.value;shown=8;list()};$('#k').onchange=e=>{kind=e.target.value;shown=8;list()};spyShow();list()}else v.querySelectorAll('.pad').forEach(p=>io.observe(p));
  const o=$('#out');if(o)o.onclick=async()=>{await db(s=>s.delete('key')).catch(()=>{});history.replaceState(null,'',location.pathname);location.reload()}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(cur!=null)close_();tab=b.dataset.t;render();scrollTo(0,0);$('#view').scrollTop=0});
-let W=innerWidth;addEventListener('resize',()=>{if(innerWidth==W)return;W=innerWidth;if(cur!=null)$('#detail')._go(false)});
-function start(){$('#lock').hidden=true;$('#app').hidden=false;render();const h=hash('s'),i=D.setups.findIndex(s=>s.sym==h);if(h&&i>=0)openD(i)}
+let W=innerWidth;addEventListener('resize',()=>{if(innerWidth==W)return;W=innerWidth;spyDraw();if(cur!=null)$('#detail')._go(false)});
+function start(){spyLoad();$('#lock').hidden=true;$('#app').hidden=false;render();const h=hash('s'),i=D.setups.findIndex(s=>s.sym==h);if(h&&i>=0)openD(i)}
 boot();
 </script></body></html>

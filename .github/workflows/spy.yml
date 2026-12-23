@@ -1,0 +1,38 @@
+name: SPY
+on:
+  schedule:            # UTC, about every 10 minutes. Outside market hours it stops at the first step.
+    - cron: "3-59/10 13-21 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: spy
+jobs:
+  spy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+    steps:
+      - name: Is the market open?
+        id: when
+        run: |
+          t=$((10#$(TZ=America/New_York date +%H%M)))
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || { [ $t -ge 931 ] && [ $t -lt 1645 ]; }; then echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v5
+        if: steps.when.outputs.go == 'yes'
+      - uses: actions/setup-python@v6
+        if: steps.when.outputs.go == 'yes'
+        with:
+          python-version: "3.13"
+          cache: pip
+      - if: steps.when.outputs.go == 'yes'
+        run: |
+          pip install -q -r requirements.txt
+          python spy.py
+          [ -f spy-site/spy.json ] || exit 0
+          cd spy-site
+          git init -q -b spy
+          git add .
+          git -c user.name=scanner -c user.email=scanner@users.noreply.github.com commit -qm "SPY"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" spy

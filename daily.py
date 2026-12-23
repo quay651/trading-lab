@@ -30,14 +30,29 @@ class Stock:
         return Stock(self.sym, self.name, *(getattr(self, k)[:n] for k in "dohlcv"))
 
 
+def _members():
+    with open(HERE / "sp500.csv", encoding="utf-8") as f:
+        return {r["Symbol"]: r["Security"] for r in csv.DictReader(f)}
+
+
+def ticker(text, members):
+    """'tesla' means TSLA. Only an unmistakable S&P 500 company name of 5+ letters is translated."""
+    up = text.strip().upper()
+    if up in members or len(up) < 5:
+        return up
+    hits = [s for s, n in members.items() if n.upper() == up]
+    hits = hits or [s for s, n in members.items() if n.upper().replace(",", " ").split()[0] == up]
+    return hits[0] if len(hits) == 1 else up
+
+
 def watchlist():
     lines = (HERE / "watchlist.txt").read_text(encoding="utf-8").splitlines()
-    return list(dict.fromkeys(s for s in (ln.split("#")[0].strip().upper() for ln in lines) if s))
+    members = _members()
+    return list(dict.fromkeys(ticker(s, members) for s in (ln.split("#")[0].strip() for ln in lines) if s))
 
 
 def universe():
-    with open(HERE / "sp500.csv", encoding="utf-8") as f:
-        names = {r["Symbol"]: r["Security"] for r in csv.DictReader(f)}
+    names = _members()
     for s in watchlist():
         names.setdefault(s, s)
     return names
