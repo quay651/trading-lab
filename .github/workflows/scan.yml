@@ -10,4 +10,4 @@ jobs:
         with: {python-version: "3.13"}
       - run: |
           pip install -q -r requirements.txt
-          python spy.py
+          python look.py
