@@ -1,16 +1,15 @@
 """Builds the app from results/app.json.
 
 python build_app.py          results/app.html, one file with the data inside. Keep it private.
-With HAS_APP=true            also site/, where the data is locked. Only site/ is safe to
-                             put on a public address. The key is a long random one kept in
-                             the private repo and carried in your private link, so there is
-                             no password to type. Set APP_PASSWORD to use a password instead."""
+With APP_PASSWORD set        also site/data.json, the same data locked with that key. Only this
+                             may go on a public branch. The key must never be written here.
+python build_app.py --shell  index.html, the page itself, with no data in it."""
 import base64
 import gzip
 import json
 import os
-import secrets
 import shutil
+import sys
 from pathlib import Path
 
 from cryptography.hazmat.primitives import hashes
@@ -38,21 +37,6 @@ def unlock(box, password):
     return gzip.decompress(AESGCM(_key(password)).decrypt(base64.b64decode(box["iv"]), base64.b64decode(box["data"]), None))
 
 
-def link_key():
-    """The random key inside the private link. Delete track/app_key.txt to make old links stop working."""
-    f = HERE / "track" / "app_key.txt"
-    if not f.exists():
-        f.parent.mkdir(exist_ok=True)
-        f.write_text(secrets.token_urlsafe(24))
-    return f.read_text().strip()
-
-
-def private_link(url, symbol=""):
-    """The app's address, with the key unless a password is in use."""
-    parts = ([] if os.environ.get("APP_PASSWORD") else [f"k={link_key()}"]) + ([f"s={symbol}"] if symbol else [])
-    return url + ("#" + "&".join(parts) if parts else "")
-
-
 def page(inline):
     html = (HERE / "app" / "index.html").read_text(encoding="utf-8")
     fonts = "".join(
@@ -63,20 +47,23 @@ def page(inline):
 
 
 def main():
+    if "--shell" in sys.argv:                 # run after editing app/index.html; this is what the web address serves
+        (HERE / "index.html").write_text(page(None), encoding="utf-8")
+        shutil.copy(HERE / "app" / "icon.png", HERE)
+        return
     raw = (HERE / "results" / "app.json").read_text(encoding="utf-8")
     (HERE / "results" / "app.html").write_text(page(raw), encoding="utf-8")
     print("Built results/app.html")
-    pw = os.environ.get("APP_PASSWORD", "")
-    if pw or os.environ.get("HAS_APP") == "true":
-        site = HERE / "site"
-        shutil.rmtree(site, ignore_errors=True)
-        site.mkdir()
-        (site / "index.html").write_text(page(None), encoding="utf-8")
-        (site / "data.json").write_text(json.dumps(lock(raw.encode(), pw or link_key()) | dict(link=not pw)), encoding="utf-8")
-        shutil.copy(HERE / "app" / "icon.png", site)
-        (site / ".nojekyll").touch()
-        (site / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
-        print("Built site/ (locked)")
+    pw = os.environ.get("APP_PASSWORD", "").strip()
+    if pw:
+        try:
+            box = lock(raw.encode(), pw)
+        except SystemExit as e:               # a bad key must not stop the report or the alerts
+            print(f"::error::{e}")
+            return
+        (HERE / "site").mkdir(exist_ok=True)
+        (HERE / "site" / "data.json").write_text(json.dumps(box), encoding="utf-8")
+        print("Built site/data.json (locked)")
 
 
 if __name__ == "__main__":

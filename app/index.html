@@ -67,15 +67,15 @@ input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--pen);margin:
 @keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:no-preference){.drawn{stroke-dasharray:var(--len);animation:draw .8s ease-out both}}
 </style></head><body>
-<div id="lock" hidden><h1>Trading Lab</h1><p id="lockmsg">Enter your password to open the latest scan.</p>
-<form id="lf"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<div id="lock" hidden><h1>Trading Lab</h1><p id="lockmsg">Open your private link, or enter your key.</p>
+<form id="lf"><label for="pw">Key</label><input id="pw" type="password" autocomplete="current-password" required>
 <label class="keep"><input type="checkbox" id="keep" checked> Stay unlocked on this device</label>
 <button id="go">Open</button><p id="err" role="alert"></p></form></div>
 <div id="app" hidden><main class="view" id="view"></main>
 <nav aria-label="Main"><button data-t="setups">Setups</button><button data-t="watch">Watchlist</button><button data-t="record">Track record</button></nav>
 <aside id="detail" hidden aria-label="Chart"></aside></div>
 <script>
-const INLINE=/*INLINE*/null,REPO='https://github.com/quay651/trading-lab';
+const INLINE=/*INLINE*/null,DATA='https://raw.githubusercontent.com/quay651/trading-lab/site/data.json',REPO='https://github.com/quay651/trading-lab';
 let D=null,tab='setups',stage='',kind='',q='',shown=8,cur=null,range=130,draw=true;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
  store={get(k,d){try{return JSON.parse(localStorage.getItem('tl-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('tl-'+k,JSON.stringify(v))}catch{}}},
@@ -93,16 +93,16 @@ async function keyFrom(pw,b){const k=await crypto.subtle.importKey('raw',new Tex
 async function open_(k,b){const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(b.iv)},k,un64(b.data));
  return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
 let box=null,key=null;const hash=n=>new URLSearchParams(location.hash.slice(1)).get(n);
-const fetchBox=async()=>{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+const fetchBox=async()=>{const r=await fetch(new URLSearchParams(location.search).get('local')?'data.json':DATA,{cache:'no-store'});if(!r.ok)throw r.status;return r.json()};
 async function boot(){
  if(INLINE){D=INLINE;return start()}
- try{box=await fetchBox()}catch{$('#lock').hidden=false;$('#lf').hidden=true;$('#lockmsg').textContent="The latest scan couldn't be loaded. Check your connection, then reload this page.";return}
+ try{box=await fetchBox()}catch(e){$('#lock').hidden=false;$('#lf').hidden=true;$('#lockmsg').textContent=e===404?"No scan has been published yet. Save the APP_PASSWORD secret on GitHub, then run a scan.":"The latest scan couldn't be loaded. Check your connection, then reload this page.";return}
  const k=hash('k');if(k)try{key=await keyFrom(k,box);D=await open_(key,box);await db(s=>s.put(key,'key')).catch(()=>{});return start()}catch{}
  try{key=await db(s=>s.get('key'));if(key){D=await open_(key,box);return start()}}catch{}
- $('#lock').hidden=false;if(box.link){$('#lf').hidden=true;$('#lockmsg').innerHTML=`${k?'This link no longer works. ':''}Open the app from the private link at the top of <a href="${REPO}/tree/report">your GitHub report</a>. This device then stays unlocked.`}else $('#pw').focus()}
+ $('#lock').hidden=false;$('#pw').focus()}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';$('#go').disabled=true;$('#go').textContent='Opening…';
  try{key=await keyFrom($('#pw').value,box);D=await open_(key,box);if($('#keep').checked)await db(s=>s.put(key,'key')).catch(()=>{});$('#pw').value='';start()}
- catch{$('#err').textContent="That password didn't work. Check for typos and try again."}
+ catch{$('#err').textContent="That key didn't work. Check for typos and try again."}
  $('#go').disabled=false;$('#go').textContent='Open'};
 async function refresh(){if(INLINE||!key)return;try{const b=await fetchBox();if(b.iv==box.iv)return;box=b;D=await open_(key,b);const y=scrollY;render();scrollTo(0,y)}catch{}}
 document.addEventListener('visibilitychange',()=>document.hidden||refresh());setInterval(refresh,3e5);

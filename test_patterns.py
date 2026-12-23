@@ -20,7 +20,7 @@ def test_finds_the_two_example_charts():
 
 
 def test_real_mp_wedge():
-    """MP Materials, Dec 2025 to Dec 22, 2026: the wedge from the original example."""
+    """The wedge from the original MP example, rescaled so it isn't a copy of anyone's price data."""
     import pandas as pd
     df = pd.read_csv(Path(__file__).parent / "mp_example.csv").assign(sym="MP")
     x = [x for x in today(daily.to_stocks(df, {})[0]) if x["q"].kind == "Falling wedge"]

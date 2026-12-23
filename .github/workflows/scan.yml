@@ -14,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      HAS_APP: ${{ secrets.APP_TOKEN != '' }}
-      APP_URL: ${{ secrets.APP_TOKEN != '' && format('https://{0}.github.io/trading-app/', github.repository_owner) || '' }}
+      HAS_APP: ${{ secrets.APP_PASSWORD != '' }}
+      APP_URL: ${{ secrets.APP_PASSWORD != '' && format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) || '' }}
       APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
     steps:
       - name: Is the market open?
@@ -55,26 +55,24 @@ jobs:
         if: steps.when.outputs.mode != 'skip'
         run: |
           cd track
-          git add -A
+          git add tracker.json
           git diff --cached --quiet && exit 0
           git -c user.name=scanner -c user.email=scanner@users.noreply.github.com commit -qm "Track record $(TZ=America/New_York date '+%b %d %H:%M') ET"
           git push -q origin tracker
       - name: Publish the app
         id: app
         continue-on-error: true
-        if: steps.when.outputs.mode != 'skip' && env.HAS_APP == 'true'
-        env:
-          APP_TOKEN: ${{ secrets.APP_TOKEN }}
+        if: steps.when.outputs.mode != 'skip' && hashFiles('site/data.json') != ''
         run: |
           cd site
-          git init -q -b main
+          git init -q -b site
           git add .
           git -c user.name=scanner -c user.email=scanner@users.noreply.github.com commit -qm "Update"
-          git push -qf "https://x-access-token:$APP_TOKEN@github.com/${{ github.repository_owner }}/trading-app.git" main
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site
       - name: Publish the report
         if: steps.when.outputs.mode != 'skip'
         run: |
-          cp results/patterns.html results/patterns_today.csv results/app.html phone/ 2>/dev/null || true
+          cp results/patterns_today.csv phone/ 2>/dev/null || true   # no raw price files: this repo is public
           cd phone
           git init -q -b report
           git add .
@@ -88,7 +86,7 @@ jobs:
       - name: Say so if the app didn't update
         if: steps.app.outcome == 'failure'
         run: |
-          echo "::error::The app didn't update. Check that the trading-app repo exists and that APP_TOKEN hasn't expired."
+          echo "::error::The app didn't update. The report and alerts are fine."
           exit 1
       - uses: actions/cache/save@v5
         if: always() && steps.when.outputs.mode != 'skip' && hashFiles('cache/*.pkl') != ''

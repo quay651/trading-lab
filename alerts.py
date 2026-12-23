@@ -6,7 +6,6 @@ import os
 import subprocess
 from pathlib import Path
 
-import build_app
 import daily
 
 HERE = Path(__file__).parent
@@ -41,7 +40,7 @@ def main():
     if len(new) > MAX:
         body.append(f"\n{len(new) - MAX} more are in the report.")
     app = os.environ.get("APP_URL")
-    body.append(f"\n[Open the chart]({build_app.private_link(app, new[0]['sym'])})" if app else f"\n[Open the charts](https://github.com/{repo}/tree/report)")
+    body.append(f"\n[Open the chart]({app}#s={new[0]['sym']})" if app else f"\n[Open the charts](https://github.com/{repo}/tree/report)")
     issues = json.loads(gh("issue", "list", "--repo", repo, "--state", "open", "--json", "number,title", "--limit", "50"))
     same = [i["number"] for i in issues if i["title"] == title]
     if same:
