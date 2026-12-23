@@ -1,7 +1,9 @@
 """Calls and puts expiring today (or the nearest date) for the watchlist.
 
 For each contract: what it costs, where it breaks even, and what holding it to expiration
-would have returned if the last two years' moves from this time of day happened again.
+would have returned if the last two years' moves from this time of day happened again,
+resized to how jumpy the stock has been lately and with the market's upward drift removed.
+Without that, a calm week makes every option look like a bargain.
 Costs use the ask, because that is what a buyer pays."""
 import datetime as dt
 import math
@@ -60,6 +62,13 @@ def past_moves(hours, minute, sessions):
     return r * math.sqrt(max(left, 1) / had)                                # nudge to the exact minute
 
 
+def like_now(moves, window=30):
+    """Each past move, resized from how jumpy the stock was then to how jumpy it is now."""
+    m = moves - moves.mean()
+    then = np.array([m[i - window:i].std() for i in range(window, len(m))])
+    return m[window:] / np.maximum(then, 1e-6) * m[-window:].std()
+
+
 def contract(row, s, minutes, moves, call, open_now):
     bid, ask, last, k = (float(row[c]) if pd.notna(row[c]) else 0.0 for c in ("bid", "ask", "lastPrice", "strike"))
     quoted = bid > 0 and ask > 0
@@ -95,8 +104,9 @@ def analyze(calls, puts, stock, hours, expiry, last_day, now, bars=None):
     sessions = int(np.busday_count(last_day, expiry))
     minutes = 390 * sessions + (session_close(last_day) - minute if open_now else 0)
     moves = past_moves(hours, minute if open_now else None, sessions)
-    if len(moves) < 100 or minutes <= 0:
+    if len(moves) < 130 or minutes <= 0:
         return None
+    moves = like_now(moves)
     price = lambda r: (r.bid + r.ask) / 2 if r.bid > 0 and r.ask > 0 else r.lastPrice
     both = calls.merge(puts, on="strike", suffixes=("", "_p"))
     both = both[(both.lastPrice > 0) & (both.lastPrice_p > 0)]
@@ -122,10 +132,11 @@ def analyze(calls, puts, stock, hours, expiry, last_day, now, bars=None):
         sides[name] = picks
     if not sides["call"] or not sides["put"]:
         return None
+    swing = float(np.abs(s * (1 + moves) - atm.strike).mean())       # what a call plus a put has been worth at the end
     top = lambda t: float(t.loc[t.volume.fillna(0).idxmax(), "strike"]) if t.volume.fillna(0).sum() else None
     out = dict(expiry=expiry.isoformat(), today=expiry == now.date(), open=open_now, stock=round(float(stock), 2),
                move=round(move, 2), move_pct=round(move / stock, 5), days=len(moves),
-               usual=round(float(np.median(np.abs(moves))), 5), call=sides["call"], put=sides["put"],
+               ratio=round(move / swing, 2), call=sides["call"], put=sides["put"],
                calls=int(calls.volume.fillna(0).sum()), puts=int(puts.volume.fillna(0).sum()),
                top_call=top(calls), top_put=top(puts))
     if open_now and bars is not None and len(bars):

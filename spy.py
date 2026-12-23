@@ -70,7 +70,7 @@ def main():
     out["options"] = options.watch(watchlist(), ny_now())
     for s, a in out["options"]["stocks"].items():
         c, p = a["call"][0], a["put"][0]
-        print(f"  {s} exp {a['expiry']} open={a['open']} move {a['move']} ({a['move_pct']:.2%}, usual {a['usual']:.2%}, {a['days']} days) "
+        print(f"  {s} exp {a['expiry']} open={a['open']} move {a['move']} ({a['move_pct']:.2%}, price ratio {a['ratio']}, {a['days']} days) "
               f"call {c['strike']} ${c['cost']} win {c['win']:.0%} avg {c['avg']:+} +-{c['err']} iv {c['vol']} | "
               f"put {p['strike']} ${p['cost']} win {p['win']:.0%} avg {p['avg']:+} +-{p['err']} iv {p['vol']}")
     print("  missed", out["options"]["missed"])
