@@ -92,13 +92,14 @@ async function keyFrom(pw,b){const k=await crypto.subtle.importKey('raw',new Tex
  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un64(b.salt),iterations:b.rounds},k,{name:'AES-GCM',length:256},false,['decrypt'])}
 async function open_(k,b){const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(b.iv)},k,un64(b.data));
  return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
-let box=null,key=null;
+let box=null,key=null;const hash=n=>new URLSearchParams(location.hash.slice(1)).get(n);
 const fetchBox=async()=>{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
 async function boot(){
  if(INLINE){D=INLINE;return start()}
  try{box=await fetchBox()}catch{$('#lock').hidden=false;$('#lf').hidden=true;$('#lockmsg').textContent="The latest scan couldn't be loaded. Check your connection, then reload this page.";return}
+ const k=hash('k');if(k)try{key=await keyFrom(k,box);D=await open_(key,box);await db(s=>s.put(key,'key')).catch(()=>{});return start()}catch{}
  try{key=await db(s=>s.get('key'));if(key){D=await open_(key,box);return start()}}catch{}
- $('#lock').hidden=false;$('#pw').focus()}
+ $('#lock').hidden=false;if(box.link){$('#lf').hidden=true;$('#lockmsg').innerHTML=`${k?'This link no longer works. ':''}Open the app from the private link at the top of <a href="${REPO}/tree/report">your GitHub report</a>. This device then stays unlocked.`}else $('#pw').focus()}
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';$('#go').disabled=true;$('#go').textContent='Opening…';
  try{key=await keyFrom($('#pw').value,box);D=await open_(key,box);if($('#keep').checked)await db(s=>s.put(key,'key')).catch(()=>{});$('#pw').value='';start()}
  catch{$('#err').textContent="That password didn't work. Check for typos and try again."}
@@ -191,9 +192,9 @@ function openD(i){if(cur==null)history.pushState({d:1},'');detail(i)}
 addEventListener('popstate',()=>{if(cur!=null)close_()});addEventListener('keydown',e=>{if(e.key=='Escape'&&cur!=null)$('#back').click()});
 function wire(){const v=$('#view');v.onclick=e=>{const o=e.target.closest('[data-open],[data-sym]');if(o)return openD(o.dataset.open?+o.dataset.open:o.dataset.sym);const b=e.target.closest('[data-stage]');if(b){stage=b.dataset.stage;shown=8;v.querySelectorAll('[data-stage]').forEach(c=>c.setAttribute('aria-pressed',c==b));list()}};
  if(tab=='setups'){$('#q').oninput=e=>{q=e.target.value;shown=8;list()};$('#k').onchange=e=>{kind=e.target.value;shown=8;list()};list()}else v.querySelectorAll('.pad').forEach(p=>io.observe(p));
- const o=$('#out');if(o)o.onclick=async()=>{await db(s=>s.delete('key')).catch(()=>{});location.reload()}}
+ const o=$('#out');if(o)o.onclick=async()=>{await db(s=>s.delete('key')).catch(()=>{});history.replaceState(null,'',location.pathname);location.reload()}}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(cur!=null)close_();tab=b.dataset.t;render();scrollTo(0,0);$('#view').scrollTop=0});
 let W=innerWidth;addEventListener('resize',()=>{if(innerWidth==W)return;W=innerWidth;if(cur!=null)$('#detail')._go(false)});
-function start(){$('#lock').hidden=true;$('#app').hidden=false;render();const h=location.hash.slice(1),i=D.setups.findIndex(s=>s.sym==h);if(h&&i>=0)openD(i)}
+function start(){$('#lock').hidden=true;$('#app').hidden=false;render();const h=hash('s'),i=D.setups.findIndex(s=>s.sym==h);if(h&&i>=0)openD(i)}
 boot();
 </script></body></html>

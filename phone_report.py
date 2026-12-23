@@ -1,6 +1,7 @@
 """Turns results/patterns.html into phone/README.md plus chart images, which GitHub
 shows as a normal page on a phone. Runs after scan.py. Needs playwright and Chrome."""
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -20,6 +21,9 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir()
     md = [f"# {lead[0]}", "", lead[1], "", f"*{lead[2]}*", ""]
+    if os.environ.get("APP_URL"):
+        import build_app
+        md += [f"**[Open the app]({build_app.private_link(os.environ['APP_URL'])})** (this link opens it without a password, so don't share it)", ""]
     with sync_playwright() as p:
         b = p.chromium.launch(channel="chrome")
         g = b.new_page(viewport=dict(width=460, height=900), device_scale_factor=2, color_scheme="light")
