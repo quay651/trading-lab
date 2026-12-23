@@ -9,6 +9,106 @@
   "warnings": [
    "Breakout volume was 0.9 times normal, which is weak"
   ],
+  "status": "open",
+  "bought": "2026-12-23",
+  "risk": 0.045124102463923045,
+  "twins": [
+   [
+    "PTC",
+    0.008662408750895892
+   ],
+   [
+    "PANW",
+    0.12100462379895058
+   ],
+   [
+    "LH",
+    0.0430945995401577
+   ],
+   [
+    "GOOGL",
+    0.07480504159155395
+   ],
+   [
+    "PFE",
+    0.05822769450561832
+   ],
+   [
+    "IFF",
+    0.05993500009208875
+   ],
+   [
+    "MCHP",
+    0.11888605069508326
+   ],
+   [
+    "HPE",
+    0.1330548247185892
+   ],
+   [
+    "ABBV",
+    0.05126644728111967
+   ],
+   [
+    "MDT",
+    0.058711088080920924
+   ]
+  ],
+  "r": 0.222,
+  "entry": 259.95,
+  "stop": 248.22,
+  "target": 283.41,
+  "days": 1,
+  "last": "2026-12-23",
+  "random_r": 0.036,
+  "settled": false
+ },
+ {
+  "id": "DIS Bull flag 2026-12-23",
+  "sym": "DIS",
+  "kind": "Bull flag",
+  "seen": "2026-12-23",
+  "trigger": 133.89,
+  "close": 134.94,
+  "warnings": [
+   "Breakout volume was 0.8 times normal, which is weak"
+  ],
+  "status": "waiting"
+ },
+ {
+  "id": "INVH Falling wedge 2026-12-23",
+  "sym": "INVH",
+  "kind": "Falling wedge",
+  "seen": "2026-12-23",
+  "trigger": 27.57,
+  "close": 27.75,
+  "warnings": [
+   "Breakout volume was 0.5 times normal, which is weak"
+  ],
+  "status": "waiting"
+ },
+ {
+  "id": "VMRK Cup and handle 2026-12-23",
+  "sym": "VMRK",
+  "kind": "Cup and handle",
+  "seen": "2026-12-23",
+  "trigger": 67.05,
+  "close": 67.56,
+  "warnings": [
+   "Breakout volume was 0.5 times normal, which is weak"
+  ],
+  "status": "waiting"
+ },
+ {
+  "id": "UDR Cup and handle 2026-12-23",
+  "sym": "UDR",
+  "kind": "Cup and handle",
+  "seen": "2026-12-23",
+  "trigger": 37.69,
+  "close": 37.97,
+  "warnings": [
+   "Breakout volume was 0.6 times normal, which is weak"
+  ],
   "status": "waiting"
  }
 ]
