@@ -1,3 +1,4 @@
-# Your watchlist, one ticker per line. Any US stock works, in the S&P 500 or not.
-# You get a phone alert for every daytime crossing on these.
-MP
+spy
+Qqq
+tesla 
+nvidia
