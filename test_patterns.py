@@ -111,7 +111,7 @@ def test_alpaca_topup_and_splits():
         out = {}
         for sym in p["symbols"].split(","):
             c = 50 if split[0] and sym == "BBB" else 100
-            out[sym] = [dict(t=d + "T05:00:00Z", o=c, h=c, l=c, c=c, v=1) for d in days if d >= lo]
+            out[sym] = [dict(t=d + "T05:00:00Z", o=c, h=c + 1, l=c - 1, c=c, v=1) for d in days if d >= lo]
         return {"bars": out, "next_page_token": None}
 
     old = data._get, data.CACHE, data.get_keys, daily.universe
