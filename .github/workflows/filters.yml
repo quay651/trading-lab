@@ -1,0 +1,29 @@
+name: Filter test
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/cache/restore@v5
+        with:
+          path: cache
+          key: prices-filters-${{ github.run_id }}
+          restore-keys: prices-
+      - run: |
+          pip install -q -r requirements.txt
+          python filters.py
+          mkdir out && cp results/filters.md out/README.md && cp results/filter_trades.csv out/
+          cd out
+          git init -q -b filter-test
+          git add .
+          git -c user.name=scanner -c user.email=scanner@users.noreply.github.com commit -qm "Filter test"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" filter-test
