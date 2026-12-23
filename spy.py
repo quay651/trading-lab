@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 import build_app
-from daily import ny_now
+from daily import ny_now, watchlist
 from data import NY
 from engine import session_close
 
@@ -66,6 +66,13 @@ def main():
         raise SystemExit("Yahoo sent no SPY prices.")
     out = session(five, daily) | dict(updated=ny_now().isoformat(timespec="minutes"))
     print(f"SPY {out['day']}: {len(out['bars'])} bars, last at {out['bars'][-1][0] // 60}:{out['bars'][-1][0] % 60:02d}, {len(out['days'])} days")
+    import options
+    out["options"] = options.watch(watchlist(), ny_now())
+    for s, a in out["options"]["stocks"].items():
+        c, p = a["call"][0], a["put"][0]
+        print(f"  {s} exp {a['expiry']} open={a['open']} priced {a['move_pct']:.2%} last10 {a['recent']:.2%} usual {a['usual']:.2%} ({a['days']}) "
+              + " | ".join(f"{n} {x['strike']} ${x['cost']} odds {x['odds']} iv {x['vol']}" for n, x in (("call", c), ("put", p))))
+    print("  missed", out["options"]["missed"])
     pw = os.environ.get("APP_PASSWORD", "").strip()
     if pw:
         (HERE / "spy-site").mkdir(exist_ok=True)

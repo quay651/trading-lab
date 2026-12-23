@@ -18,7 +18,7 @@ On a Mac, use `pip3` and `python3`. The pattern scanner needs no account. The SP
 
 - **Report:** open the `report` branch of this repo. GitHub shows the charts as a page.
 - **App:** the same scan with interactive charts, a watchlist, position sizes and the track record. It's at https://quay651.github.io/trading-lab/ and opens with the key saved as the `APP_PASSWORD` secret. The data on the `site` branch is locked.
-- **SPY:** `.github/workflows/spy.yml` updates the SPY session at the top of the app about every 10 minutes from open to close.
+- **SPY:** `.github/workflows/spy.yml` updates the SPY session and the watchlist's calls and puts about every 10 minutes from open to close.
 - **Track record:** every confirmed breakout since Dec 22, 2026 is logged on the `tracker` branch, with its history.
 - **Alerts:** daytime crossings on your watchlist, plus any on strong volume, are posted to an issue that mentions you. For phone alerts, use the GitHub app with notifications on.
 - **Run it now:** Actions tab, Pattern scan, Run workflow.

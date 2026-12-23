@@ -1,4 +1,4 @@
-name: SPY
+name: SPY and options
 on:
   schedule:            # UTC, about every 10 minutes. Outside market hours it stops at the first step.
     - cron: "3-59/10 13-21 * * 1-5"
