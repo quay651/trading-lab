@@ -66,7 +66,7 @@ def _yahoo(symbols, start, end, keys=None, batch=50):
         import yfinance as yf
     except ImportError:
         raise SystemExit("One more install is needed: pip install -r requirements.txt")
-    parts, left = [], list(symbols)
+    parts, left, open_close = [], list(symbols), {}
     for attempt in range(3):
         missed = []
         for i in range(0, len(left), batch):
@@ -81,7 +81,11 @@ def _yahoo(symbols, start, end, keys=None, batch=50):
             for y, s in group.items():
                 got = None
                 if raw is not None and len(raw) and y in raw.columns.get_level_values(0):
-                    got = raw[y][["Open", "High", "Low", "Close", "Volume"]].dropna()
+                    got = raw[y][["Open", "High", "Low", "Close", "Volume"]]
+                    got = got.dropna(subset=["Open", "High", "Low"])
+                    if len(got) and pd.isna(got.Close.iloc[-1]):         # latest day without a close yet
+                        open_close[s] = got.iloc[-1:]
+                    got = got.dropna()
                 if got is None or not len(got):
                     missed.append(s)
                     continue
@@ -102,7 +106,36 @@ def _yahoo(symbols, start, end, keys=None, batch=50):
         print(f"  Yahoo had nothing for: {', '.join(left[:15])}{' ...' if len(left) > 15 else ''}")
         if len(left) > 20:
             print("  That many usually means Yahoo is limiting you. What did arrive is saved; run again in an hour.")
+    if open_close:
+        parts += _fill_close(yf, open_close, batch)
     return pd.concat(parts) if parts else pd.DataFrame(columns=["sym", "d"] + COLS)
+
+
+def _fill_close(yf, rows, batch):
+    """Yahoo often leaves the newest day's close blank for hours. Use the last 5-minute
+    price instead. It can differ by a few cents; the official close replaces it on the next run."""
+    out, syms = [], list(rows)
+    for i in range(0, len(syms), batch):
+        group = {s.replace(".", "-"): s for s in syms[i:i + batch]}
+        try:
+            raw = yf.download(list(group), period="1d", interval="5m", auto_adjust=False, group_by="ticker",
+                              progress=False, threads=4, timeout=30)
+        except Exception as e:
+            print(f"  Yahoo error: {str(e)[:120]}")
+            continue
+        for y, s in group.items():
+            if raw is None or not len(raw) or y not in raw.columns.get_level_values(0):
+                continue
+            c = raw[y]["Close"].dropna()
+            day = rows[s].index[-1].strftime("%Y-%m-%d")
+            if len(c) and c.index[-1].tz_convert(data.NY).strftime("%Y-%m-%d") == day:
+                r, px = rows[s].iloc[-1], float(c.iloc[-1])
+                v = float(r.Volume) if pd.notna(r.Volume) else 0.0
+                out.append(pd.DataFrame([(s, day, r.Open, max(r.High, px), min(r.Low, px), px, v)],
+                                        columns=["sym", "d"] + COLS))
+        time.sleep(1)
+    print(f"  Filled {len(out)} of {len(syms)} missing closes for the latest day.")
+    return out
 
 
 def ny_now():

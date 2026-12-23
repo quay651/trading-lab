@@ -34,7 +34,7 @@ GitHub can start scheduled runs late, and Yahoo prices can lag. This is for swin
 
 Run it after 4:20 pm Eastern. Before that, today's unfinished bar is ignored. The first run downloads history since 2016 and takes a few minutes. Later runs only add new days.
 
-Yahoo is unofficial and sometimes limits downloads. If many tickers fail, wait an hour and run it again; what arrived is saved. If it keeps failing, run `pip install -U yfinance`. It's for personal use, so a product you sell needs licensed data.
+Yahoo is unofficial and sometimes limits downloads. If many tickers fail, wait an hour and run it again; what arrived is saved. If it keeps failing, run `pip install -U yfinance`. Yahoo often posts the newest close hours late; until then the last 5-minute price stands in. Yahoo is for personal use, so a product you sell needs licensed data.
 
 Add tickers to `watchlist.txt`, one per line. Index members are in `sp500.csv`. Edit it when the index changes.
 

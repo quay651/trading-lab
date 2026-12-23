@@ -113,9 +113,9 @@ def _channel(s, A, t, H, L):
         return None
     if (s.c[x] > up(x) + 0.25 * a).any() or (s.c[x] < dn(x) - 0.25 * a).any() or s.c[t] > up(t):
         return None
-    touches = (np.abs(s.h[H[H >= x0]] - up(H[H >= x0])) < 0.6 * a).sum() + \
-              (np.abs(s.l[L[L >= x0]] - dn(L[L >= x0])) < 0.6 * a).sum()
-    if touches < 4:
+    hs, ls = H[H >= u[0]], L[L >= w[0]]
+    touches = (np.abs(s.h[hs] - up(hs)) < 0.75 * a).sum() + (np.abs(s.l[ls] - dn(ls)) < 0.75 * a).sum()
+    if touches < 5:                                         # each line has two by construction
         return None
     du, dl = u[2] * n, w[2] * n
     if du < -3 * a and dl < 0:

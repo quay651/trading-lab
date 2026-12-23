@@ -19,6 +19,14 @@ def test_finds_the_two_example_charts():
     assert b and b[0]["stage"] == "Breakout" and any("Chasing" in n for n in b[0]["q"].notes)
 
 
+def test_real_mp_wedge():
+    """MP Materials, Dec 2025 to Dec 22, 2026: the wedge from the original example."""
+    import pandas as pd
+    df = pd.read_csv(Path(__file__).parent / "mp_example.csv").assign(sym="MP")
+    x = [x for x in today(daily.to_stocks(df, {})[0]) if x["q"].kind == "Falling wedge"]
+    assert x and x[0]["stage"] == "Breakout" and any("Chasing" in n for n in x[0]["q"].notes)
+
+
 def test_no_peeking():
     """Cut a stock's history anywhere: breakouts up to then must be identical."""
     key = lambda q: (q.kind, q.born, q.hit, round(q.trigger(q.hit), 6))
@@ -136,7 +144,10 @@ def test_yahoo_source():
     import yfinance as yf
     calls = []
 
-    def fake(tickers, start, end, **kw):
+    def fake(tickers, start=None, end=None, **kw):
+        if kw.get("interval") == "5m":
+            idx = pd.DatetimeIndex(["2025-01-03 20:50", "2025-01-03 20:55"], tz="UTC")
+            return pd.DataFrame([[6.0], [7.0]], index=idx, columns=pd.MultiIndex.from_product([tickers, ["Close"]]))
         calls.append(tickers)
         assert kw["auto_adjust"] is False and kw["group_by"] == "ticker"
         idx = pd.DatetimeIndex(["2025-01-02", "2025-01-03"], name="Date")
@@ -144,6 +155,8 @@ def test_yahoo_source():
         df = pd.DataFrame(5.0, index=idx, columns=cols)
         if len(calls) == 1:
             df["AAA"] = np.nan                               # first try fails for this one
+        if "BRK-B" in tickers:
+            df.loc[idx[-1], ("BRK-B", "Close")] = np.nan     # newest close not published yet
         if "ZZZ" in tickers:
             df["ZZZ"] = np.nan                               # never exists
         return df
@@ -154,6 +167,8 @@ def test_yahoo_source():
         now = dt.datetime(2025, 1, 5, tzinfo=dt.timezone.utc)
         df = daily._yahoo(["AAA", "BRK.B", "ZZZ"], now, now)
         assert set(df.sym) == {"AAA", "BRK.B"} and len(df) == 4 and list(df.columns) == ["sym", "d", *"ohlcv"]
+        last = df[(df.sym == "BRK.B") & (df.d == "2025-01-03")].iloc[0]
+        assert last.c == 7 and last.h == 7 and last.l == 5
         assert calls[0][1] == "BRK-B" and len(calls) == 3
     finally:
         yf.download, daily.time.sleep = old
