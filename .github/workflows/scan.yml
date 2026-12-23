@@ -1,0 +1,62 @@
+name: Pattern scan
+on:
+  schedule:            # UTC. Runs outside market hours are skipped by the first step.
+    - cron: "47 13-20 * * 1-5"    # about once an hour while the market is open
+    - cron: "40 21 * * 1-5"       # after the close
+  workflow_dispatch:   # the "Run workflow" button
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: scan
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Is the market open?
+        id: when
+        run: |
+          t=$((10#$(TZ=America/New_York date +%H%M)))
+          if [ $t -ge 940 ] && [ $t -lt 1600 ]; then mode=live
+          elif [ $t -ge 1620 ] || [ "${{ github.event_name }}" = workflow_dispatch ]; then mode=close
+          else mode=skip; fi
+          echo "mode=$mode" | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        if: steps.when.outputs.mode != 'skip'
+      - uses: actions/setup-python@v6
+        if: steps.when.outputs.mode != 'skip'
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/cache/restore@v4
+        if: steps.when.outputs.mode != 'skip'
+        with:
+          path: cache
+          key: prices-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: prices-
+      - name: Scan
+        if: steps.when.outputs.mode != 'skip'
+        run: |
+          pip install -q -r requirements.txt playwright
+          python scan.py --no-open ${{ steps.when.outputs.mode == 'live' && '--live' || '' }}
+          python phone_report.py
+      - name: Publish the report
+        if: steps.when.outputs.mode != 'skip'
+        run: |
+          cp results/patterns.html results/patterns_today.csv phone/ 2>/dev/null || true
+          cd phone
+          git init -q -b report
+          git add .
+          git -c user.name=scanner -c user.email=scanner@users.noreply.github.com commit -qm "Scan $(TZ=America/New_York date '+%b %d %H:%M') ET"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" report
+      - name: Alert on new crossings
+        if: steps.when.outputs.mode == 'live'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python alerts.py
+      - uses: actions/cache/save@v4
+        if: always() && steps.when.outputs.mode != 'skip' && hashFiles('cache/*.pkl') != ''
+        with:
+          path: cache
+          key: prices-${{ github.run_id }}-${{ github.run_attempt }}

@@ -1,0 +1,2 @@
+# Extra tickers to scan on top of the S&P 500, one per line.
+MP
