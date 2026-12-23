@@ -6,6 +6,7 @@ import csv
 import webbrowser
 from pathlib import Path
 
+import app_data
 import daily
 import pattern_stats
 import patterns
@@ -63,11 +64,13 @@ def main():
         ticker=x["s"].sym, pattern=x["q"].kind, stage=scan_report.LABEL[x["stage"]], close=float(x["s"].c[-1]),
         trigger=float(x["q"].trigger(len(x["s"].c) - 1)), wrong_below=float(x["q"].invalid(len(x["s"].c) - 1)),
         record=sc[x["q"].kind]["label"], notes=" ".join(x["q"].notes)) for x in found])
+    held = pattern_stats.close_rate(stocks)
+    app_data.write(OUT, found, stocks, everything, sc, held, now, bool(clock), a.sample or bool(a.csv))
     source = "Made-up prices" if a.sample else Path(a.csv).name if a.csv else f"S&P 500 and watchlist, from {a.source.title()}"
     first = min(s.d[0] for s in stocks)
     page = OUT / "patterns.html"
     page.write_text(scan_report.build(found, sc, current, source, f"{str(first)[:4]} to {str(last)[:4]}", a.sample,
-                    clock, pattern_stats.close_rate(stocks) if clock else None), encoding="utf-8")
+                    clock, held if clock else None), encoding="utf-8")
     print()
     for k, v in sc.items():
         print(f"  {k:20} {v['label']:15}" + (f" {v['edge']:+.3f}R vs random, {v['n']} trades" if v["n"] else ""))

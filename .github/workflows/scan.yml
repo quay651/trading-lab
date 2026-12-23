@@ -13,6 +13,8 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      HAS_APP: ${{ secrets.APP_TOKEN != '' && secrets.APP_PASSWORD != '' }}
     steps:
       - name: Is the market open?
         id: when
@@ -35,16 +37,43 @@ jobs:
           path: cache
           key: prices-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: prices-
+      - name: Get the track record
+        if: steps.when.outputs.mode != 'skip'
+        run: |
+          if git fetch -q origin tracker 2>/dev/null; then git worktree add -q -B tracker track FETCH_HEAD
+          else git worktree add -q --orphan -b tracker track; fi
       - name: Scan
         if: steps.when.outputs.mode != 'skip'
+        env:
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
         run: |
           pip install -q -r requirements.txt playwright
           python scan.py --no-open ${{ steps.when.outputs.mode == 'live' && '--live' || '' }}
           python phone_report.py
+          python build_app.py
+      - name: Save the track record
+        if: steps.when.outputs.mode != 'skip'
+        run: |
+          cd track
+          git add tracker.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=scanner -c user.email=scanner@users.noreply.github.com commit -qm "Track record $(TZ=America/New_York date '+%b %d %H:%M') ET"
+          git push -q origin tracker
+      - name: Publish the app
+        if: steps.when.outputs.mode != 'skip' && env.HAS_APP == 'true'
+        env:
+          APP_TOKEN: ${{ secrets.APP_TOKEN }}
+        run: |
+          [ -d site ] || { echo "Add the APP_PASSWORD secret to publish the app."; exit 0; }
+          cd site
+          git init -q -b main
+          git add .
+          git -c user.name=scanner -c user.email=scanner@users.noreply.github.com commit -qm "Update"
+          git push -qf "https://x-access-token:$APP_TOKEN@github.com/${{ github.repository_owner }}/trading-app.git" main
       - name: Publish the report
         if: steps.when.outputs.mode != 'skip'
         run: |
-          cp results/patterns.html results/patterns_today.csv phone/ 2>/dev/null || true
+          cp results/patterns.html results/patterns_today.csv results/app.html phone/ 2>/dev/null || true
           cd phone
           git init -q -b report
           git add .
@@ -54,6 +83,7 @@ jobs:
         if: steps.when.outputs.mode == 'live'
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_URL: ${{ env.HAS_APP == 'true' && format('https://{0}.github.io/trading-app/', github.repository_owner) || '' }}
         run: python alerts.py
       - uses: actions/cache/save@v5
         if: always() && steps.when.outputs.mode != 'skip' && hashFiles('cache/*.pkl') != ''

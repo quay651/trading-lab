@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trading Lab">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>Trading Lab</title>
+<style>
+/*FONTS*/
+:root{color-scheme:light;--pad:#edf3e8;--rule:#d3e0cd;--sheet:#fbfdf9;--ink:#17322b;--soft:#55695f;--line:#b9cab3;--pen:#2e37c4;--stop:#b3261e;--goal:#1d7a45;--warn:#8a5300;--warnbg:#fbe9c6}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--pad:#15302a;--rule:#21433a;--sheet:#0e231e;--ink:#e3efe6;--soft:#9db5a8;--line:#34594d;--pen:#b1b5ff;--stop:#ff9a8f;--goal:#7fd6a0;--warn:#ffd28a;--warnbg:#3f3312}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sheet);color:var(--ink);font:400 17px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,h3,.tk,.num{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+b,strong,th{font-weight:600}p{margin:0;max-width:62ch}button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}a{color:var(--pen)}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px;border-radius:4px}
+.soft{color:var(--soft)}.small{font-size:15px}
+#app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100dvh;grid-template-rows:1fr auto}
+.view{padding:max(18px,env(safe-area-inset-top)) 0 96px}
+.wrap{padding:0 18px;max-width:760px;margin:0 auto}
+header.wrap{padding-bottom:14px}h1{font-size:34px;letter-spacing:-.01em;margin-bottom:6px}
+.stale{background:var(--warnbg);color:var(--warn);padding:10px 12px;border-radius:6px;margin-top:10px}
+nav{position:fixed;inset:auto 0 0;background:var(--sheet);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:3}
+nav button{flex:1;min-height:58px;font-weight:600;font-size:16px;color:var(--soft);border-top:4px solid transparent}
+nav button[aria-current=page]{color:var(--ink);border-top-color:var(--pen)}
+.bar{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);padding:0 18px;max-width:760px;margin:0 auto}
+.bar::-webkit-scrollbar{display:none}
+.bar button{white-space:nowrap;min-height:46px;color:var(--soft);border-bottom:3px solid transparent;flex:none}
+.bar button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--pen)}
+.tools{display:flex;gap:10px;padding:14px 18px 4px;max-width:760px;margin:0 auto}
+.tools input,.tools select{min-width:0;flex:1;height:46px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);padding:0 12px;font-size:16px}
+.row{display:block;width:100%;text-align:left;padding:20px 0 0;max-width:760px;margin:0 auto}
+.rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 18px}
+.tk{font-size:27px}.row p{padding:2px 18px 0}.price{font-size:21px;font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600}
+.flag{color:var(--warn)}.flag::before{content:"! ";font-weight:600}
+.pad{position:relative;margin-top:10px;background-color:var(--pad);border-block:1px solid var(--line);
+background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:18px 18px}
+.pad svg{display:block;width:100%;touch-action:pan-y}svg text{font:400 13px Barlow,system-ui,sans-serif;fill:var(--soft)}svg .lv{font-weight:600}
+.pen{fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.more{display:block;margin:26px auto 0;min-height:48px;padding:0 22px;border:1.5px solid var(--ink);border-radius:6px;font-weight:600}
+.none{padding:34px 18px;max-width:760px;margin:0 auto}
+#detail{position:fixed;inset:0;background:var(--sheet);overflow-y:auto;z-index:5;padding-bottom:calc(40px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.dtop{position:sticky;top:0;background:var(--sheet);z-index:2;padding:max(8px,env(safe-area-inset-top)) 18px 8px;display:flex;justify-content:space-between;align-items:center;max-width:860px;margin:0 auto}
+.dtop button{min-height:44px;font-weight:600;color:var(--pen);padding-right:14px}
+.dbody{max-width:860px;margin:0 auto}.dbody>section{padding:24px 18px 0}.dbody h2{font-size:22px;margin-bottom:8px}
+.dhead{padding:4px 18px 0}.dhead .tk{font-size:44px}
+.ctl{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;flex-wrap:wrap}.ctl div{display:flex}
+.ctl button{min-width:48px;min-height:44px;padding:0 10px;color:var(--soft);border-bottom:3px solid transparent}.ctl button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--pen)}
+.read{min-height:24px;padding:8px 18px 0;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+ul.ck{list-style:none;padding:0;margin:0}ul.ck li{display:grid;grid-template-columns:28px 1fr;padding:7px 0;border-bottom:1px solid var(--rule)}ul.ck li::before{content:"✓";color:var(--goal);font-weight:600}ul.ck li.no::before{content:"!";color:var(--warn);font-weight:600;padding-left:4px}
+dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 22px;margin:12px 0 0;font-variant-numeric:tabular-nums}dd{margin:0;font-weight:600}
+.size{font-size:24px}.risk{display:flex;align-items:center;gap:14px;margin:8px 0 12px}
+input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--pen);margin:0}
+.risk label{font-weight:600}.risk .amt{width:104px;height:46px;border:1px solid var(--line);border-radius:6px;background:var(--sheet);font-weight:600;padding:0 10px;font-size:18px}
+.scroll{overflow-x:auto;margin:10px -18px 0;padding:0 18px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0 9px 16px;border-bottom:1px solid var(--rule);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}th{color:var(--soft);font-weight:400}
+.sec{padding-top:30px}.sec h2{font-size:24px;margin-bottom:8px}.sec p+p{margin-top:8px}
+.vs{display:grid;gap:12px;margin:18px 0 6px}.vs .t{display:flex;justify-content:space-between;gap:12px}.vs .g{height:16px;position:relative;border-left:0}.vs .g i{position:absolute;top:0;bottom:0;background:var(--pen)}.vs .g.r i{background:var(--soft)}.vs .g::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink)}
+#lock{max-width:420px;margin:0 auto;padding:18vh 22px 40px}#lock h1{margin-bottom:12px}#lock form{display:grid;gap:12px;margin-top:22px}
+#lock input[type=password]{height:52px;border:1.5px solid var(--line);border-radius:6px;padding:0 14px;background:var(--pad);font-size:18px}
+#lock button{height:52px;background:var(--ink);color:var(--sheet);border-radius:6px;font-weight:600}#lock label.keep{display:flex;gap:10px;align-items:center;min-height:44px}#lock .keep input{width:22px;height:22px;accent-color:var(--pen)}#err{color:var(--stop);min-height:1.5em}
+@media(min-width:1000px){
+ #app.open{grid-template-columns:440px minmax(0,1fr)}#app.open .view{padding-bottom:90px;height:100dvh;overflow-y:auto}
+ #app.open nav{right:auto;width:440px}#app.open #detail{left:440px;border-left:1px solid var(--line)}
+}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){.drawn{stroke-dasharray:var(--len);animation:draw .8s ease-out both}}
+</style></head><body>
+<div id="lock" hidden><h1>Trading Lab</h1><p id="lockmsg">Enter your password to open the latest scan.</p>
+<form id="lf"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+<label class="keep"><input type="checkbox" id="keep" checked> Stay unlocked on this device</label>
+<button id="go">Open</button><p id="err" role="alert"></p></form></div>
+<div id="app" hidden><main class="view" id="view"></main>
+<nav aria-label="Main"><button data-t="setups">Setups</button><button data-t="watch">Watchlist</button><button data-t="record">Track record</button></nav>
+<aside id="detail" hidden aria-label="Chart"></aside></div>
+<script>
+const INLINE=/*INLINE*/null,REPO='https://github.com/quay651/trading-lab';
+let D=null,tab='setups',stage='',kind='',q='',shown=8,cur=null,range=130,draw=true;
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
+ store={get(k,d){try{return JSON.parse(localStorage.getItem('tl-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('tl-'+k,JSON.stringify(v))}catch{}}},
+ m=v=>v==null?'–':'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),m0=v=>'$'+Math.round(v).toLocaleString('en-US'),
+ pct=v=>(Math.abs(v)*100).toFixed(1)+'%',R=v=>v==null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'R',
+ day=(s,y)=>new Date(s+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',...(y?{year:'numeric'}:{})}),
+ STAGE={Live:'Above trigger now',Breakout:'Broke out',Close:'Close',Forming:'Forming'};
+let risk=store.get('risk',25);
+
+/* ---- opening the locked file ---- */
+const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt());
+const db=f=>new Promise((ok,no)=>{const r=indexedDB.open('trading-lab',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>no(r.error);r.onsuccess=()=>{const t=r.result.transaction('k','readwrite'),x=f(t.objectStore('k'));t.oncomplete=()=>ok(x.result);t.onerror=()=>no(t.error)}});
+async function keyFrom(pw,b){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un64(b.salt),iterations:b.rounds},k,{name:'AES-GCM',length:256},false,['decrypt'])}
+async function open_(k,b){const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(b.iv)},k,un64(b.data));
+ return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+let box=null,key=null;
+const fetchBox=async()=>{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+async function boot(){
+ if(INLINE){D=INLINE;return start()}
+ try{box=await fetchBox()}catch{$('#lock').hidden=false;$('#lf').hidden=true;$('#lockmsg').textContent="The latest scan couldn't be loaded. Check your connection, then reload this page.";return}
+ try{key=await db(s=>s.get('key'));if(key){D=await open_(key,box);return start()}}catch{}
+ $('#lock').hidden=false;$('#pw').focus()}
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';$('#go').disabled=true;$('#go').textContent='Opening…';
+ try{key=await keyFrom($('#pw').value,box);D=await open_(key,box);if($('#keep').checked)await db(s=>s.put(key,'key')).catch(()=>{});$('#pw').value='';start()}
+ catch{$('#err').textContent="That password didn't work. Check for typos and try again."}
+ $('#go').disabled=false;$('#go').textContent='Open'};
+async function refresh(){if(INLINE||!key)return;try{const b=await fetchBox();if(b.iv==box.iv)return;box=b;D=await open_(key,b);const y=scrollY;render();scrollTo(0,y)}catch{}}
+document.addEventListener('visibilitychange',()=>document.hidden||refresh());setInterval(refresh,3e5);
+
+/* ---- chart ---- */
+const NS='http://www.w3.org/2000/svg',el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.append(e);return e};
+function chart(host,sym,s,o){host.innerHTML='';const S=D.series[sym],W=host.clientWidth,H=o.h,N=S.c.length;
+ let a=Math.max(0,N-o.bars);if(s&&o.fit)a=Math.max(0,Math.min(N-90,s.start-8));
+ const n=N-a,VH=o.big?46:0,T=16,B=H-24-VH-(VH?10:0),pr=o.big?66:58,pw=W-pr,bw=pw/(n+5),x=i=>(i-a+.5)*bw;
+ const g=el('svg',{viewBox:`0 0 ${W} ${H}`,height:H,role:'img','aria-label':`${sym} daily chart${s?` with a ${s.kind.toLowerCase()} drawn on it`:''}`},host);
+ let hi=-1e9,lo=1e9;for(let i=a;i<N;i++){hi=Math.max(hi,S.h[i]);lo=Math.min(lo,S.l[i])}
+ const lv=s?(o.big?[['Trigger',s.trig,'pen'],['Stop',s.stop,'stop'],['Target',s.target,'goal']]:[['',s.trig,'pen']]):[];
+ lv.forEach(l=>{if(l[1]<hi+(hi-lo)*.35)hi=Math.max(hi,l[1]);if(l[1]>lo-(hi-lo)*.35)lo=Math.min(lo,l[1])});
+ const y=v=>T+(hi-v)/(hi-lo||1)*(B-T);
+ const w=Math.max(1,bw*.62);let ink='',body='',hol='';
+ for(let i=a;i<N;i++){const X=x(i),u=S.c[i]>=S.o[i],t=y(Math.max(S.o[i],S.c[i])),b=Math.max(t+1,y(Math.min(S.o[i],S.c[i])));
+  ink+=`M${X.toFixed(1)} ${y(S.h[i]).toFixed(1)}V${t.toFixed(1)}M${X.toFixed(1)} ${b.toFixed(1)}V${y(S.l[i]).toFixed(1)}`;
+  const r=`M${(X-w/2).toFixed(1)} ${t.toFixed(1)}h${w.toFixed(1)}V${b.toFixed(1)}h${(-w).toFixed(1)}z`;u?hol+=r:body+=r}
+ el('path',{d:ink,style:'stroke:var(--ink);fill:none'},g);el('path',{d:body,style:'fill:var(--ink)'},g);el('path',{d:hol,style:`fill:var(--pad);stroke:var(--ink);stroke-width:${bw<3.4?.8:1.1}`},g);
+ if(VH){const vm=Math.max(...S.v.slice(a));let v='';for(let i=a;i<N;i++){const h=S.v[i]/vm*VH;v+=`M${(x(i)-w/2).toFixed(1)} ${H-24}v${(-h).toFixed(1)}h${w.toFixed(1)}V${H-24}z`}el('path',{d:v,style:'fill:var(--line)'},g)}
+ let pm='',lx=-99;for(let i=a;i<N;i++){const k=S.d[i].slice(0,7);if(k!=pm){if(pm&&x(i)-lx>46&&x(i)<pw-20){el('text',{x:x(i),y:H-7},g).textContent=new Date(S.d[i]+'T12:00').toLocaleDateString('en-US',{month:'short'});lx=x(i)}pm=k}}
+ if(s&&draw){const id='c'+Math.random().toString(36).slice(2),cp=el('clipPath',{id},g);el('rect',{x:0,y:2,width:pw,height:B+6},cp);const L=el('g',{'clip-path':`url(#${id})`},g),X=p=>x(p[0]),Y=p=>y(p[1]);
+  const ds=s.lines.map(l=>l.map((p,i)=>(i?'L':'M')+X(p).toFixed(1)+' '+Y(p).toFixed(1)).join(''));
+  if(s.curve.length){const[A,b,c,h]=s.curve.map(p=>[X(p),Y(p)]);ds.unshift(`M${A}C${A[0]+(b[0]-A[0])*.35} ${b[1]} ${A[0]+(b[0]-A[0])*.6} ${b[1]} ${b}C${c[0]-(c[0]-b[0])*.6} ${b[1]} ${c[0]-(c[0]-b[0])*.35} ${b[1]} ${c}L${h}`)}
+  ds.forEach(d=>{const p=el('path',{d,class:'pen'},L);if(o.anim){p.style.setProperty('--len',Math.ceil(p.getTotalLength())+1);p.classList.add('drawn')}});
+  if(s.hit!=null&&s.hit>=a)el('circle',{cx:x(s.hit),cy:y((S.o[s.hit]+S.c[s.hit])/2),r:12,class:'pen'},g)}
+ const labs=[['Now',S.c[N-1],'ink'],...lv].filter(l=>y(l[1])>4&&y(l[1])<B+8).map(l=>({t:l[0],v:l[1],c:l[2],y:y(l[1])})).sort((p,r)=>p.y-r.y);
+ const gap=o.big?30:16;for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<gap)labs[i].y=labs[i-1].y+gap;
+ labs.forEach(l=>{if(o.big&&l.c!='ink')el('line',{x1:0,x2:pw,y1:y(l.v),y2:y(l.v),style:`stroke:var(--${l.c})`,'stroke-width':1.3,'stroke-dasharray':'6 5'},g);
+  if(o.big)el('text',{x:pw+6,y:l.y-3,style:`fill:var(--${l.c})`},g).textContent=l.t;el('text',{x:pw+6,y:l.y+(o.big?11:4),class:'lv',style:`fill:var(--${l.c})`},g).textContent=l.v.toFixed(2)});
+ if(o.read){const c=el('line',{y1:T-8,y2:H-24,style:'stroke:var(--ink);opacity:0'},g),mv=e=>{const i=Math.max(a,Math.min(N-1,a+Math.floor((e.clientX-g.getBoundingClientRect().left)/bw)));c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.style.opacity=.55;
+   o.read.textContent=`${day(S.d[i])}: open ${S.o[i].toFixed(2)}, high ${S.h[i].toFixed(2)}, low ${S.l[i].toFixed(2)}, close ${S.c[i].toFixed(2)}`};
+  g.onpointermove=g.onpointerdown=mv;g.onpointerleave=()=>{c.style.opacity=0;o.read.textContent='Touch the chart to read a day.'}}}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);paint(e.target);ro.observe(e.target)}}),{rootMargin:'500px'});
+const ro=new ResizeObserver(es=>es.forEach(e=>{const p=e.target;if(p.isConnected&&+p.dataset.w!=p.clientWidth&&p.clientWidth)paint(p)}));
+function paint(p){const s=D.setups[p.dataset.i];p.dataset.w=p.clientWidth;chart(p,p.dataset.s,s,{h:innerWidth<560?190:230,bars:130,fit:!!s})}
+
+/* ---- words ---- */
+function line(s){const w=D.patterns[s.kind].trig;return s.stage=='Breakout'?`${s.kind}. Closed above ${w} at ${s.trig.toFixed(2)} on ${day(s.hit_day)}.`:s.stage=='Live'?`${s.kind}. Trading above ${w} at ${s.trig.toFixed(2)}. Not confirmed until the close.`:`${s.kind}. Needs a close above ${s.trig.toFixed(2)}, ${pct(s.away)} away.`}
+function row(s,i){const S=D.series[s.sym],w=s.checks.filter(c=>!c[0]);return `<button class="row" data-open="${i}" id="r${i}"><span class="rowhead"><span class="tk">${esc(s.sym)}</span><span class="price">${S.c.at(-1).toFixed(2)}</span></span><p class="soft">${esc(S.name)}</p><p>${line(s)}</p>${w.length?`<p class="flag">${w[0][1]}${w.length>1?`, and ${w.length-1} more`:''}</p>`:''}<div class="pad" data-s="${esc(s.sym)}" data-i="${i}" style="min-height:${innerWidth<560?190:230}px"></div></button>`}
+const when=()=>{const t=new Date(D.updated),z={timeZone:'America/New_York'},h=t.toLocaleTimeString('en-US',{...z,hour:'numeric',minute:'2-digit'});return D.live?`Prices from ${h} Eastern on ${day(D.through)}`:`Prices from the ${day(D.through)} close`};
+function stale(){if(D.fake)return'Test data, not live prices.';const h=(Date.now()-new Date(D.updated))/36e5;return h>100?`The last scan was ${Math.round(h/24)} days ago. Check that the scan is still running on GitHub.`:''}
+
+/* ---- screens ---- */
+function render(){const v=$('#view');document.querySelectorAll('nav button').forEach(b=>b.dataset.t==tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ v.innerHTML={setups,watch,record}[tab]();wire();if(cur!=null)detail(cur,false)}
+function setups(){const n=k=>D.setups.filter(s=>s.stage==k).length,ks=Object.keys(STAGE).filter(k=>k!='Live'||D.live);
+ const top=D.live&&n('Live')?`${n('Live')} above their trigger right now`:`${n('Breakout')} breakouts, ${n('Close')} close`;
+ return `<header class="wrap"><h1>${top}</h1><p class="soft">${when()}. Fewest warnings first, which isn't a prediction.</p>${stale()?`<p class="stale">${stale()}</p>`:''}</header>
+ <div class="bar" role="group" aria-label="Stage">${[['','All '+D.setups.length],...ks.map(k=>[k,STAGE[k]+' '+n(k)])].map(([k,t])=>`<button data-stage="${k}" aria-pressed="${k==stage}">${t}</button>`).join('')}</div>
+ <div class="tools"><input id="q" type="search" placeholder="Find a stock" aria-label="Find a stock" value="${esc(q)}" autocomplete="off"><select id="k" aria-label="Pattern"><option value="">All patterns</option>${Object.keys(D.patterns).map(k=>`<option${k==kind?' selected':''}>${k}</option>`).join('')}</select></div><div id="list"></div>`}
+function list(){const z=q.trim().toLowerCase(),f=D.setups.map((s,i)=>[s,i]).filter(([s])=>(!stage||s.stage==stage)&&(!kind||s.kind==kind)&&(!z||s.sym.toLowerCase().startsWith(z)||D.series[s.sym].name.toLowerCase().includes(z)));
+ $('#list').innerHTML=(f.slice(0,shown).map(([s,i])=>row(s,i)).join('')||`<p class="none">${z?`No pattern found for “${esc(q)}” in this scan.`:'Nothing at this stage right now.'}</p>`)+(f.length>shown?`<button class="more" id="more">Show ${Math.min(12,f.length-shown)} more</button>`:'');
+ document.querySelectorAll('#list .pad').forEach(p=>io.observe(p));const b=$('#more');if(b)b.onclick=()=>{shown+=12;list()}}
+function watch(){return `<header class="wrap"><h1>Watchlist</h1><p class="soft">You get a phone alert when one of these crosses a trigger during the day.</p><p style="margin-top:8px"><a href="${REPO}/edit/main/watchlist.txt" target="_blank" rel="noopener">Add or remove stocks</a></p></header>${D.watch.map(y=>{const f=D.setups.map((s,i)=>[s,i]).filter(([s])=>s.sym==y);if(f.length)return f.map(([s,i])=>row(s,i)).join('');const S=D.series[y];
+ return S?`<button class="row" data-sym="${esc(y)}"><span class="rowhead"><span class="tk">${esc(y)}</span><span class="price">${S.c.at(-1).toFixed(2)}</span></span><p>No pattern right now.</p><div class="pad" data-s="${esc(y)}" style="min-height:190px"></div></button>`:`<p class="none"><b>${esc(y)}</b> has no price history. Check the ticker.</p>`}).join('')||'<p class="none">Your watchlist is empty. Add a ticker to start.</p>'}`}
+const ST={waiting:'Buys next open',open:'Open',target:'Hit target',stop:'Stopped',time:'Timed out'};
+function record(){const t=D.track.sum,bar=v=>{const p=Math.min(50,Math.abs(v)/Math.max(.5,Math.abs(t.r),Math.abs(t.random_r))*50);return `<i style="${v>=0?'left:50%':`right:50%`};width:${p}%"></i>`};
+ return `<header class="wrap"><h1>${t.n?`${R(t.r)} per breakout so far`:'Tracking has started'}</h1><p class="soft">Every confirmed breakout since ${day(t.start,1)} is written down the day it happens, then followed on paper. No real money is traded.</p></header><div class="wrap">
+ ${t.n?`<div class="vs"><div><div class="t"><span>The scanner's breakouts</span><b>${R(t.r)}</b></div><div class="g">${bar(t.r)}</div></div><div><div class="t"><span>Random stocks, same mornings</span><b>${R(t.random_r)}</b></div><div class="g r">${bar(t.random_r)}</div></div></div><p>${t.targets} hit the target, ${t.stops} stopped out, ${t.open} still open. ${t.n<100?`That's ${t.n} trade${t.n==1?'':'s'}. It takes about 100 before the difference means much.`:''}</p>`:`<p>The first result appears after the next market open.</p>`}
+ <p class="soft small" style="margin-top:10px">1R is the amount risked on a trade. The plan: buy the next open, stop under the 10-day low, target twice the risk, out after 40 trading days.</p>
+ ${D.track.log.length?`<div class="scroll"><table><tr><th>Stock</th><th>Pattern</th><th>Broke out</th><th>Entry</th><th>Result</th><th>Status</th></tr>${D.track.log.slice(0,60).map(r=>`<tr><td><b>${esc(r.sym)}</b></td><td>${r.kind}</td><td>${day(r.seen)}</td><td>${r.entry?r.entry.toFixed(2):'–'}</td><td>${R(r.r)}</td><td>${ST[r.status]}</td></tr>`).join('')}</table></div>`:''}
+ <div class="sec"><h2>How the patterns did in the past</h2><p>${Object.values(D.patterns).some(p=>p.code=='pass')?'Some patterns beat random stocks.':'None of them reliably beat random stocks bought the same morning. Use them to find charts to study, not as a reason to buy.'}</p>
+ <div class="scroll"><table><tr><th>Pattern</th><th>Trades</th><th>Hit target</th><th>Random hit</th><th>Against random</th></tr>${Object.entries(D.patterns).map(([k,p])=>`<tr><td>${k}</td><td>${(p.n||0).toLocaleString()}</td><td>${p.hit==null?'–':Math.round(p.hit*100)+'%'}</td><td>${p.random_hit==null?'–':Math.round(p.random_hit*100)+'%'}</td><td>${R(p.edge)}</td></tr>`).join('')}</table></div>
+ ${D.held?`<p style="margin-top:14px">${Math.round(D.held*100)}% of stocks that crossed a trigger during the day also closed above it.</p>`:''}<p class="soft small" style="margin-top:14px">Not financial advice.</p></div>
+ ${INLINE?'':'<button class="more" id="out" style="margin-left:0">Lock this device</button>'}</div>`}
+function detail(i,anim=true){const s=typeof i=='number'?D.setups[i]:null,sym=s?s.sym:i,S=D.series[sym],d=$('#detail');if(!S){close_();return}cur=i;const fit=s?Math.max(60,S.c.length-s.start+10):130;if(anim)range=s?0:130;
+ d.innerHTML=`<div class="dtop"><button id="back">Back to list</button></div><div class="dbody"><div class="dhead"><div class="rowhead" style="padding:0"><h2 class="tk">${esc(sym)}</h2><span class="price" style="font-size:30px">${S.c.at(-1).toFixed(2)}</span></div><p class="soft">${esc(S.name)}</p><p style="margin-top:4px">${s?line(s):'No pattern right now.'}</p></div>
+ <div class="pad" id="big"></div><p class="read" id="read">Touch the chart to read a day.</p>
+ <div class="ctl"><div role="group" aria-label="Time range">${[...(s?[[0,'Fit']]:[]),[65,'3M'],[130,'6M'],[260,'1Y']].map(([n,t])=>`<button data-r="${n}" aria-pressed="${n==range}">${t}</button>`).join('')}</div>${s?`<div><button id="dr" aria-pressed="${draw}">Drawing</button></div>`:''}</div>
+ ${s?`<section><h2>What it sees</h2><p>${D.patterns[s.kind].seen} ${D.patterns[s.kind].thesis}</p><p style="margin-top:8px">The pattern fails on a daily close below ${m(s.dead)}.</p></section>
+ ${s.checks.length?`<section><h2>Before you act</h2><ul class="ck">${s.checks.map(c=>`<li class="${c[0]?'':'no'}">${c[1]}.</li>`).join('')}</ul></section>`:''}
+ <section><h2>Position size</h2><label for="rs">Most you're willing to lose</label><div class="risk"><input type="range" id="rs" min="5" max="1500" step="5" value="${risk}"><input class="amt" id="rn" inputmode="numeric" aria-label="Dollars at risk" value="$${risk}"></div><div id="sz"></div></section>
+ <section><h2>Past record</h2><p>${rec(s.kind)}</p></section>`:''}</div>`;
+ d.hidden=false;$('#app').classList.add('open');if(innerWidth<1000)document.body.style.overflow='hidden';
+ const go=an=>chart($('#big'),sym,s,{h:innerWidth<560?340:Math.min(480,innerHeight*.52),bars:range||fit,big:1,read:$('#read'),anim:an});go(anim);if(anim){d.scrollTop=0;$('#back').focus({preventScroll:true})}
+ $('#back').onclick=()=>history.state?.d?history.back():close_();d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{range=+b.dataset.r;d.querySelectorAll('[data-r]').forEach(c=>c.setAttribute('aria-pressed',c==b));go(false)});
+ if(s){$('#dr').onclick=()=>{draw=!draw;$('#dr').setAttribute('aria-pressed',draw);go(draw)};const set=v=>{risk=Math.max(5,Math.min(1500,Math.round(v)||5));store.set('risk',risk);$('#rs').value=risk;size(s)};
+  $('#rs').oninput=e=>{set(+e.target.value);$('#rn').value='$'+risk};$('#rn').onchange=e=>{set(+e.target.value.replace(/[^\d.]/g,''));e.target.value='$'+risk};size(s)}
+ d._go=go}
+function size(s){const per=s.entry-s.stop,n=Math.floor(risk/per),f=n<1,k=f?Math.floor(risk/per*100)/100:n;
+ $('#sz').innerHTML=`<p class="num size">${f?k:n.toLocaleString()} share${k==1?'':'s'}, about ${m0(k*s.entry)}</p>${f?`<p class="flag" style="margin-top:4px">One share risks ${m(per)}, more than your limit. This needs a broker that sells part shares.</p>`:''}<dl><dt>${s.stage=='Close'||s.stage=='Forming'?'Entry, if it triggers':'Entry, near now'}</dt><dd>${m(s.entry)}</dd><dt>Stop</dt><dd>${m(s.stop)}</dd><dt>Target, twice the risk</dt><dd>${m(s.target)}</dd><dt>Loss if stopped</dt><dd>about ${m0(k*per)}</dd></dl><p class="soft small" style="margin-top:10px">If the price gaps past your stop, you lose more than this.</p>`}
+function rec(k){const p=D.patterns[k];if(!p.n)return'Not enough past trades to say.';const v=p.code=='pass'?'It beat random stocks bought the same morning by more than luck explains.':p.edge<=0?"It hasn't beaten random stocks bought the same morning.":"It came out slightly ahead of random stocks, but that could be luck.";
+ return `${v} Out of ${p.n.toLocaleString()} past trades, ${Math.round(p.hit*100)}% hit the target, against ${Math.round(p.random_hit*100)}% for random stocks.`}
+function close_(){const was=cur;cur=null;$('#detail').hidden=true;$('#app').classList.remove('open');document.body.style.overflow='';const r=typeof was=='number'&&$('#r'+was);if(r)r.focus({preventScroll:true})}
+function openD(i){if(cur==null)history.pushState({d:1},'');detail(i)}
+addEventListener('popstate',()=>{if(cur!=null)close_()});addEventListener('keydown',e=>{if(e.key=='Escape'&&cur!=null)$('#back').click()});
+function wire(){const v=$('#view');v.onclick=e=>{const o=e.target.closest('[data-open],[data-sym]');if(o)return openD(o.dataset.open?+o.dataset.open:o.dataset.sym);const b=e.target.closest('[data-stage]');if(b){stage=b.dataset.stage;shown=8;v.querySelectorAll('[data-stage]').forEach(c=>c.setAttribute('aria-pressed',c==b));list()}};
+ if(tab=='setups'){$('#q').oninput=e=>{q=e.target.value;shown=8;list()};$('#k').onchange=e=>{kind=e.target.value;shown=8;list()};list()}else v.querySelectorAll('.pad').forEach(p=>io.observe(p));
+ const o=$('#out');if(o)o.onclick=async()=>{await db(s=>s.delete('key')).catch(()=>{});location.reload()}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(cur!=null)close_();tab=b.dataset.t;render();scrollTo(0,0);$('#view').scrollTop=0});
+let W=innerWidth;addEventListener('resize',()=>{if(innerWidth==W)return;W=innerWidth;if(cur!=null)$('#detail')._go(false)});
+function start(){$('#lock').hidden=true;$('#app').hidden=false;render();const h=location.hash.slice(1),i=D.setups.findIndex(s=>s.sym==h);if(h&&i>=0)openD(i)}
+boot();
+</script></body></html>

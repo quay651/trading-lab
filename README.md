@@ -17,7 +17,9 @@ On a Mac, use `pip3` and `python3`. The pattern scanner needs no account. The SP
 `.github/workflows/scan.yml` scans about once an hour while the market is open and once after the close.
 
 - **Report:** open the `report` branch of this repo. GitHub shows the charts as a page.
-- **Alerts:** new daytime crossings are posted to an issue that mentions you. For phone alerts, use the GitHub app with notifications on.
+- **App:** the same scan with interactive charts, a watchlist, position sizes and the track record. It lives in a separate public repo, `trading-app`, as a file locked with your `APP_PASSWORD`.
+- **Track record:** every confirmed breakout since Dec 22, 2026 is logged on the `tracker` branch, with its history.
+- **Alerts:** daytime crossings on your watchlist, plus any on strong volume, are posted to an issue that mentions you. For phone alerts, use the GitHub app with notifications on.
 - **Run it now:** Actions tab, Pattern scan, Run workflow.
 
 GitHub can start scheduled runs late, and Yahoo prices can lag. This is for swing setups, not fast intraday trades.

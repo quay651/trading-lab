@@ -30,13 +30,16 @@ class Stock:
         return Stock(self.sym, self.name, *(getattr(self, k)[:n] for k in "dohlcv"))
 
 
+def watchlist():
+    lines = (HERE / "watchlist.txt").read_text(encoding="utf-8").splitlines()
+    return list(dict.fromkeys(s for s in (ln.split("#")[0].strip().upper() for ln in lines) if s))
+
+
 def universe():
     with open(HERE / "sp500.csv", encoding="utf-8") as f:
         names = {r["Symbol"]: r["Security"] for r in csv.DictReader(f)}
-    for line in (HERE / "watchlist.txt").read_text(encoding="utf-8").splitlines():
-        s = line.split("#")[0].strip().upper()
-        if s:
-            names.setdefault(s, s)
+    for s in watchlist():
+        names.setdefault(s, s)
     return names
 
 
