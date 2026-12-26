@@ -1,0 +1,153 @@
+ticker,pattern,stage,close,trigger,wrong_below,record,notes
+A,Ascending triangle,Close to breaking out,185.35,187.7614,174.5944,No edge,
+AJG,Ascending triangle,Still forming,286.67,298.8852,269.9207,No edge,
+ALGN,Double bottom,Still forming,147.23,177.04,137.0038,No edge,
+ALLE,Cup and handle,Still forming,182.76,195.42,156.689,No edge,
+ALLE,Ascending triangle,Still forming,182.76,195.573,179.4078,No edge,
+AON,Cup and handle,Still forming,328.8,351.34,304.5845,No edge,Deep handle: it gave back 49% of the cup.
+ARE,Double bottom,Still forming,40.16,47.87,36.9613,No edge,
+ARE,Falling wedge,Breakout confirmed,40.16,39.5456,36.2092,No edge,Breakout volume was 0.2 times normal. That's weak.
+ARES,Double bottom,Still forming,132.31,141.044,119.5731,No edge,
+AVY,Cup and handle,Still forming,176.04,192.83,170.6045,No edge,Deep handle: it gave back 57% of the cup.
+BA,Falling wedge,Close to breaking out,162.22,165.5995,142.5256,No edge,
+BE,Double bottom,Still forming,212.42,302.354,131.2615,No edge,
+BIIB,Bull flag,Close to breaking out,304.43,310.84,277.21,No edge,
+BKNG,Double bottom,Still forming,153.0,174.3,142.1908,No edge,
+BKR,Falling wedge,Close to breaking out,48.82,50.6488,41.9662,No edge,
+BNY,Double bottom,Still forming,142.04,155.05,131.97,No edge,
+BR,Cup and handle,Close to breaking out,198.3,199.9,163.5615,No edge,
+BRO,Cup and handle,Still forming,74.2,78.88,67.9515,No edge,Deep handle: it gave back 44% of the cup.
+BX,Double bottom,Still forming,115.67,127.67,104.5258,No edge,
+CARR,Falling wedge,Still forming,50.98,54.7373,46.0434,No edge,
+CCI,Cup and handle,Breakout confirmed,91.89,91.55,77.1235,No edge,Deep handle: it gave back 43% of the cup. Breakout volume was 0.3 times normal. That's weak.
+CCL,Cup and handle,Close to breaking out,30.51,31.57,26.004,No edge,Deep handle: it gave back 50% of the cup.
+CDNS,Double bottom,Still forming,279.62,361.91,269.4808,No edge,
+CEG,Double bottom,Close to breaking out,280.655,284.97,222.4797,No edge,
+CHD,Ascending triangle,Still forming,110.75,116.0324,108.1684,No edge,
+CHTR,Bull flag,Breakout confirmed,184.47,184.39,154.62,No edge,Breakout volume was 0.3 times normal. That's weak.
+CHTR,Cup and handle,Breakout confirmed,184.47,184.39,138.586,No edge,Breakout volume was 0.3 times normal. That's weak.
+CL,Cup and handle,Still forming,96.31,101.81,90.799,No edge,Deep handle: it gave back 44% of the cup.
+CL,Ascending triangle,Still forming,96.31,99.9333,92.8761,No edge,
+CLX,Cup and handle,Still forming,105.84,115.67,95.5675,No edge,
+CMCSA,Cup and handle,Close to breaking out,27.36,27.69,23.7245,No edge,Deep handle: it gave back 38% of the cup.
+CMG,Cup and handle,Still forming,37.17,41.03,33.484,No edge,Deep handle: it gave back 50% of the cup.
+CMS,Cup and handle,Close to breaking out,70.95,72.35,66.817,No edge,Deep handle: it gave back 48% of the cup.
+COR,Ascending triangle,Close to breaking out,363.28,366.2561,345.3207,No edge,
+COST,Cup and handle,Still forming,1051.8101,1123.67,991.3565,No edge,Deep handle: it gave back 53% of the cup.
+CPT,Double bottom,Still forming,101.76,106.61,94.6654,No edge,
+CTSH,Double bottom,Still forming,60.64,67.79,55.6826,No edge,
+CVS,Double bottom,Still forming,80.43,90.71,74.7622,No edge,
+DD,Cup and handle,Still forming,151.87,162.6,140.71,No edge,Deep handle: it gave back 38% of the cup.
+DECK,Falling wedge,Still forming,76.37,83.8608,69.5621,No edge,
+DIS,Bull flag,Breakout confirmed,136.27,133.89,125.01,No edge,Breakout volume was 0.8 times normal. That's weak.
+DLR,Falling wedge,Close to breaking out,174.65,177.8157,155.307,No edge,
+DOV,Double bottom,Still forming,196.19,217.74,182.7729,No edge,
+DTE,Cup and handle,Still forming,137.79,141.3,129.409,No edge,Deep handle: it gave back 46% of the cup.
+DUK,Cup and handle,Still forming,129.14,133.12,121.724,No edge,Deep handle: it gave back 47% of the cup.
+DUK,Ascending triangle,Still forming,129.14,133.1864,123.4356,No edge,
+ECL,Cup and handle,Still forming,306.82,318.93,277.251,No edge,Deep handle: it gave back 41% of the cup.
+ED,Ascending triangle,Still forming,118.09,122.5719,113.0507,No edge,
+EFX,Cup and handle,Still forming,173.16,197.0,164.0055,No edge,Deep handle: it gave back 57% of the cup.
+ERIE,Cup and handle,Still forming,254.04,294.07,244.878,No edge,Deep handle: it gave back 57% of the cup.
+ES,Cup and handle,Still forming,70.31,73.39,67.5215,No edge,Deep handle: it gave back 55% of the cup.
+EXR,Cup and handle,Still forming,159.13,163.74,145.48,No edge,Deep handle: it gave back 40% of the cup.
+FDX,Double bottom,Still forming,311.5,332.0,284.5608,No edge,
+FERG,Ascending triangle,Still forming,241.89,262.08,232.3205,No edge,
+FICO,Double bottom,Still forming,635.17,828.95,578.5905,No edge,
+FITB,Falling wedge,Close to breaking out,47.27,47.5273,43.3337,No edge,
+FOXA,Ascending triangle,Breakout confirmed,74.13,72.4385,64.2313,No edge,Breakout volume was 0.7 times normal. That's weak.
+GEHC,Cup and handle,Still forming,79.63,87.56,71.7145,No edge,Deep handle: it gave back 43% of the cup.
+GPN,Double bottom,Still forming,90.33,97.89,82.6295,No edge,
+HCA,Cup and handle,Close to breaking out,515.47,516.35,427.052,No edge,Deep handle: it gave back 42% of the cup.
+HD,Cup and handle,Still forming,332.4,363.65,316.075,No edge,Deep handle: it gave back 47% of the cup.
+HIG,Double bottom,Still forming,129.28,141.33,119.819,No edge,
+HST,Cup and handle,Still forming,23.99,26.21,23.625,No edge,Deep handle: it gave back 56% of the cup.
+IBM,Bull flag,Close to breaking out,284.53,290.34,256.54,No edge,
+INVH,Falling wedge,Breakout confirmed,28.29,27.5306,25.4439,No edge,Breakout volume was 0.5 times normal. That's weak. Chasing: price is already 2.8% past the trigger.
+IP,Falling wedge,Still forming,30.1,33.0229,27.0217,No edge,
+IR,Cup and handle,Still forming,85.41,89.66,79.3668,No edge,Deep handle: it gave back 50% of the cup.
+IVZ,Double bottom,Still forming,28.3,30.14,25.921,No edge,
+J,Cup and handle,Still forming,147.57,162.0,131.024,No edge,
+JBHT,Falling wedge,Close to breaking out,224.32,232.2744,208.0437,No edge,
+KIM,Cup and handle,Still forming,25.04,26.23,23.7605,No edge,Deep handle: it gave back 48% of the cup.
+KIM,Ascending triangle,Still forming,25.04,26.1312,24.1293,No edge,
+KKR,Double bottom,Still forming,94.18,103.84,83.5034,No edge,
+KMI,Double bottom,Breakout confirmed,34.06,33.8,29.9388,No edge,Breakout volume was 0.3 times normal. That's weak.
+KR,Cup and handle,Still forming,69.17,72.31,62.322,No edge,Deep handle: it gave back 39% of the cup.
+LDOS,Ascending triangle,Close to breaking out,139.63,145.801,126.1023,No edge,
+LII,Double bottom,Still forming,356.58,380.0,325.662,No edge,
+LMT,Cup and handle,Still forming,624.79,657.0,563.5825,No edge,Deep handle: it gave back 56% of the cup.
+LMT,Double bottom,Close to breaking out,624.79,628.76,558.4592,No edge,
+LOW,Cup and handle,Still forming,219.4,243.48,207.7135,No edge,Deep handle: it gave back 48% of the cup.
+LRCX,Falling wedge,Close to breaking out,179.05,185.8592,162.1374,No edge,
+LULU,Double bottom,Still forming,96.18,114.73,86.7594,No edge,
+LVS,Double bottom,Still forming,36.61,41.73,33.5793,No edge,
+MAA,Double bottom,Close to breaking out,123.54,124.51,111.0811,No edge,
+MAR,Cup and handle,Still forming,403.45,435.5,372.4755,No edge,Deep handle: it gave back 38% of the cup.
+MAS,Cup and handle,Still forming,77.62,88.6,76.313,No edge,Deep handle: it gave back 57% of the cup.
+MCD,Cup and handle,Close to breaking out,287.03,288.88,256.056,No edge,
+MDT,Cup and handle,Still forming,94.26,106.2,88.1105,No edge,Deep handle: it gave back 50% of the cup.
+MLM,Cup and handle,Close to breaking out,566.03,569.98,512.197,No edge,Deep handle: it gave back 40% of the cup.
+MRK,Double bottom,Still forming,138.86,147.53,130.5644,No edge,
+MSCI,Cup and handle,Still forming,654.05,681.04,599.8655,No edge,Deep handle: it gave back 50% of the cup.
+NI,Cup and handle,Still forming,43.65,45.44,41.579,No edge,Deep handle: it gave back 59% of the cup.
+NKE,Double bottom,Still forming,33.29,41.1,31.5569,No edge,
+NOC,Cup and handle,Close to breaking out,582.24,596.03,526.7465,No edge,Deep handle: it gave back 59% of the cup.
+NSC,Double bottom,Still forming,332.45,347.67,303.9442,No edge,
+NUE,Double bottom,Breakout confirmed,275.76,274.3,234.5601,No edge,Breakout volume was 0.3 times normal. That's weak.
+O,Double bottom,Close to breaking out,59.93,60.83,57.0214,No edge,
+ODFL,Falling wedge,Still forming,172.2,180.9443,156.376,No edge,
+ODFL,Double bottom,Still forming,172.2,188.14,158.6941,No edge,
+PANW,Bull flag,Close to breaking out,500.95,503.5,421.035,No edge,
+PCG,Cup and handle,Breakout confirmed,15.01,14.98,13.2145,No edge,Breakout volume was 0.5 times normal. That's weak.
+PGR,Cup and handle,Still forming,230.46,241.02,218.987,No edge,Deep handle: it gave back 57% of the cup.
+PNR,Cup and handle,Still forming,66.57,74.14,61.4845,No edge,Deep handle: it gave back 45% of the cup.
+PPL,Double bottom,Still forming,33.46,36.51,31.4234,No edge,
+PSA,Cup and handle,Still forming,327.18,345.89,309.6615,No edge,Deep handle: it gave back 50% of the cup.
+PWR,Ascending triangle,Close to breaking out,667.85,693.691,586.415,No edge,
+PYPL,Double bottom,Still forming,57.17,60.87,50.4047,No edge,
+Q,Double bottom,Still forming,107.67,130.01,100.7059,No edge,
+Q,Falling wedge,Close to breaking out,107.67,113.474,99.0522,No edge,
+QCOM,Double bottom,Still forming,164.86,205.85,140.9334,No edge,
+RCL,Cup and handle,Still forming,309.44,342.32,276.265,No edge,Deep handle: it gave back 39% of the cup.
+RCL,Ascending triangle,Still forming,309.44,346.7573,303.5674,No edge,
+RMD,Cup and handle,Still forming,243.21,255.57,214.155,No edge,Deep handle: it gave back 45% of the cup.
+ROL,Cup and handle,Close to breaking out,38.67,39.51,33.889,No edge,Deep handle: it gave back 41% of the cup.
+RSG,Ascending triangle,Still forming,248.44,255.4586,239.6872,No edge,
+SBUX,Cup and handle,Still forming,106.66,111.5,98.2175,No edge,Deep handle: it gave back 47% of the cup.
+SBUX,Ascending triangle,Still forming,106.66,112.4545,100.2903,No edge,
+SNA,Double bottom,Still forming,352.31,378.04,327.1365,No edge,
+SPG,Cup and handle,Still forming,223.62,236.39,214.5935,No edge,Deep handle: it gave back 51% of the cup.
+SPG,Ascending triangle,Still forming,223.62,235.9484,216.1711,No edge,
+SPGI,Cup and handle,Still forming,470.15,485.99,428.911,No edge,Deep handle: it gave back 51% of the cup.
+SPY,Double bottom,Close to breaking out,740.23,741.32,683.8266,No edge,
+SRE,Double bottom,Still forming,79.34,87.08,75.7751,No edge,
+STE,Cup and handle,Still forming,252.4,267.38,227.648,No edge,
+STLD,Double bottom,Close to breaking out,222.76,233.54,196.1385,No edge,
+SW,Double bottom,Still forming,39.17,43.74,36.339,No edge,
+SWKS,Cup and handle,Still forming,78.44,93.24,72.4445,No edge,Deep handle: it gave back 52% of the cup.
+T,Double bottom,Still forming,24.44,26.93,19.6867,No edge,
+TDG,Cup and handle,Close to breaking out,1298.29,1304.02,1175.9965,No edge,
+TRGP,Ascending triangle,Close to breaking out,316.52,316.7672,289.9042,No edge,
+TSLA,Ascending triangle,Still forming,393.52,430.1722,347.5237,No edge,
+TSN,Cup and handle,Still forming,63.68,65.75,57.0655,No edge,
+TT,Double bottom,Still forming,397.33,437.45,381.5131,No edge,
+TXN,Double bottom,Still forming,293.69,317.2,244.6173,No edge,
+TYL,Ascending triangle,Still forming,409.25,437.374,386.444,No edge,
+UAL,Double bottom,Still forming,108.29,122.08,93.3203,No edge,
+UDR,Cup and handle,Breakout confirmed,38.71,37.69,35.1655,No edge,Breakout volume was 0.6 times normal. That's weak. Chasing: price is already 2.7% past the trigger.
+UHS,Cup and handle,Close to breaking out,198.05,204.75,169.1815,No edge,Deep handle: it gave back 54% of the cup.
+ULTA,Cup and handle,Still forming,612.46,687.52,553.364,No edge,
+UNH,Double bottom,Still forming,350.35,370.83,316.8334,No edge,
+UPS,Cup and handle,Still forming,115.13,121.3,104.943,No edge,Deep handle: it gave back 50% of the cup.
+VMC,Cup and handle,Still forming,286.24,303.11,266.766,No edge,Deep handle: it gave back 50% of the cup.
+VMRK,Cup and handle,Breakout confirmed,68.72,67.05,62.4245,No edge,Breakout volume was 0.5 times normal. That's weak. Chasing: price is already 2.5% past the trigger.
+VRSK,Cup and handle,Close to breaking out,215.45,215.86,185.9675,No edge,
+VRSK,Ascending triangle,Breakout confirmed,215.45,214.7728,205.8465,No edge,Breakout volume was 0.1 times normal. That's weak.
+WDC,Cup and handle,Close to breaking out,359.77,383.55,307.221,No edge,
+WEC,Cup and handle,Still forming,117.86,121.5,109.565,No edge,Deep handle: it gave back 41% of the cup.
+WELL,Cup and handle,Breakout confirmed,266.81,258.23,235.9495,No edge,Breakout volume was 0.9 times normal. That's weak. Chasing: price is already 3.3% past the trigger.
+WM,Cup and handle,Still forming,241.52,249.92,222.783,No edge,Deep handle: it gave back 38% of the cup.
+WM,Ascending triangle,Still forming,241.52,248.4171,232.6107,No edge,
+WMT,Cup and handle,Still forming,124.71,133.19,116.118,No edge,Deep handle: it gave back 48% of the cup.
+YUM,Cup and handle,Close to breaking out,167.88,171.65,151.0855,No edge,
