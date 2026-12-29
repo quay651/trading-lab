@@ -380,7 +380,7 @@
   "target": 221.0,
   "days": 1,
   "last": "2026-12-28",
-  "random_r": 0.077,
+  "random_r": 0.076,
   "settled": false
  },
  {
@@ -444,7 +444,7 @@
   "target": 17.76,
   "days": 1,
   "last": "2026-12-28",
-  "random_r": -0.007,
+  "random_r": -0.009,
   "settled": false
  },
  {
@@ -508,7 +508,7 @@
   "target": 239.87,
   "days": 1,
   "last": "2026-12-28",
-  "random_r": -0.012,
+  "random_r": -0.014,
   "settled": false
  },
  {
@@ -572,7 +572,7 @@
   "target": 341.68,
   "days": 1,
   "last": "2026-12-28",
-  "random_r": 0.015,
+  "random_r": 0.016,
   "settled": false
  },
  {
@@ -636,7 +636,7 @@
   "target": 39.74,
   "days": 1,
   "last": "2026-12-28",
-  "random_r": -0.009,
+  "random_r": -0.012,
   "settled": false
  },
  {
@@ -694,13 +694,13 @@
     0.0339494984392324
    ]
   ],
-  "r": 0.301,
+  "r": 0.299,
   "entry": 39.88,
   "stop": 37.4,
-  "target": 44.82,
+  "target": 44.83,
   "days": 1,
   "last": "2026-12-28",
-  "random_r": -0.032,
+  "random_r": -0.027,
   "settled": false
  },
  {
@@ -759,13 +759,13 @@
     0.06484818239664066
    ]
   ],
-  "r": -0.024,
+  "r": -0.025,
   "entry": 91.92,
   "stop": 84.55,
-  "target": 106.64,
+  "target": 106.65,
   "days": 1,
   "last": "2026-12-28",
-  "random_r": -0.033,
+  "random_r": -0.038,
   "settled": false
  },
  {
