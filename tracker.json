@@ -54,13 +54,13 @@
     0.058711088080920924
    ]
   ],
-  "r": 0.434,
+  "r": 0.246,
   "entry": 259.95,
   "stop": 248.22,
   "target": 283.41,
-  "days": 3,
-  "last": "2026-12-28",
-  "random_r": 0.148,
+  "days": 4,
+  "last": "2026-12-29",
+  "random_r": 0.161,
   "settled": false
  },
  {
@@ -118,13 +118,13 @@
     0.13796272469608872
    ]
   ],
-  "r": -0.029,
+  "r": -0.01,
   "entry": 135.48,
   "stop": 124.44,
   "target": 157.56,
-  "days": 2,
-  "last": "2026-12-28",
-  "random_r": 0.048,
+  "days": 3,
+  "last": "2026-12-29",
+  "random_r": 0.017,
   "settled": false
  },
  {
@@ -182,13 +182,13 @@
     0.1442634518015295
    ]
   ],
-  "r": 0.254,
+  "r": -0.318,
   "entry": 27.84,
   "stop": 26.81,
   "target": 29.9,
-  "days": 2,
-  "last": "2026-12-28",
-  "random_r": 0.098,
+  "days": 3,
+  "last": "2026-12-29",
+  "random_r": 0.099,
   "settled": false
  },
  {
@@ -246,13 +246,13 @@
     0.03486676563439959
    ]
   ],
-  "r": 0.313,
+  "r": 0.159,
   "entry": 67.62,
   "stop": 65.12,
   "target": 72.62,
-  "days": 2,
-  "last": "2026-12-28",
-  "random_r": 0.062,
+  "days": 3,
+  "last": "2026-12-29",
+  "random_r": 0.01,
   "settled": false
  },
  {
@@ -310,13 +310,13 @@
     0.10418078896782351
    ]
   ],
-  "r": 0.196,
+  "r": 0.04,
   "entry": 38.18,
   "stop": 36.13,
   "target": 42.28,
-  "days": 2,
-  "last": "2026-12-28",
-  "random_r": 0.088,
+  "days": 3,
+  "last": "2026-12-29",
+  "random_r": 0.064,
   "settled": false
  },
  {
@@ -374,13 +374,13 @@
     0.07213613678993155
    ]
   ],
-  "r": -0.003,
+  "r": -0.147,
   "entry": 185.38,
   "stop": 167.57,
   "target": 221.0,
-  "days": 1,
-  "last": "2026-12-28",
-  "random_r": 0.076,
+  "days": 2,
+  "last": "2026-12-29",
+  "random_r": 0.059,
   "settled": false
  },
  {
@@ -438,13 +438,13 @@
     0.14877293899387503
    ]
   ],
-  "r": -0.011,
+  "r": -0.029,
   "entry": 14.98,
   "stop": 13.59,
   "target": 17.76,
-  "days": 1,
-  "last": "2026-12-28",
-  "random_r": -0.009,
+  "days": 2,
+  "last": "2026-12-29",
+  "random_r": -0.011,
   "settled": false
  },
  {
@@ -502,13 +502,13 @@
     0.05953786303220627
    ]
   ],
-  "r": -0.044,
+  "r": -0.06,
   "entry": 215.33,
   "stop": 203.06,
   "target": 239.87,
-  "days": 1,
-  "last": "2026-12-28",
-  "random_r": -0.014,
+  "days": 2,
+  "last": "2026-12-29",
+  "random_r": -0.056,
   "settled": false
  },
  {
@@ -566,13 +566,13 @@
     0.13206380698910655
    ]
   ],
-  "r": 0.113,
+  "r": 0.267,
   "entry": 274.6,
   "stop": 241.06,
   "target": 341.68,
-  "days": 1,
-  "last": "2026-12-28",
-  "random_r": 0.016,
+  "days": 2,
+  "last": "2026-12-29",
+  "random_r": -0.018,
   "settled": false
  },
  {
@@ -630,13 +630,13 @@
     0.07612867143329959
    ]
   ],
-  "r": -0.152,
+  "r": -0.023,
   "entry": 34.15,
   "stop": 31.35,
   "target": 39.74,
-  "days": 1,
-  "last": "2026-12-28",
-  "random_r": -0.012,
+  "days": 2,
+  "last": "2026-12-29",
+  "random_r": 0.001,
   "settled": false
  },
  {
@@ -694,13 +694,13 @@
     0.0339494984392324
    ]
   ],
-  "r": 0.299,
+  "r": 0.135,
   "entry": 39.88,
   "stop": 37.4,
   "target": 44.83,
-  "days": 1,
-  "last": "2026-12-28",
-  "random_r": -0.027,
+  "days": 2,
+  "last": "2026-12-29",
+  "random_r": -0.02,
   "settled": false
  },
  {
@@ -759,13 +759,13 @@
     0.06484818239664066
    ]
   ],
-  "r": -0.025,
+  "r": -0.136,
   "entry": 91.92,
   "stop": 84.55,
   "target": 106.65,
-  "days": 1,
-  "last": "2026-12-28",
-  "random_r": -0.038,
+  "days": 2,
+  "last": "2026-12-29",
+  "random_r": -0.003,
   "settled": false
  },
  {
@@ -775,6 +775,94 @@
   "seen": "2026-12-28",
   "trigger": 1304.02,
   "close": 1304.19,
+  "warnings": [
+   "Breakout volume was 0.6 times normal, which is weak"
+  ],
+  "status": "open",
+  "bought": "2026-12-29",
+  "risk": 0.059946116019838215,
+  "twins": [
+   [
+    "Q",
+    0.1286516245840791
+   ],
+   [
+    "ADI",
+    0.11626817704287849
+   ],
+   [
+    "CRM",
+    0.12210058199797434
+   ],
+   [
+    "CFG",
+    0.06727554583968563
+   ],
+   [
+    "VMC",
+    0.0711606444674374
+   ],
+   [
+    "MRNA",
+    0.23355138721753196
+   ],
+   [
+    "GDDY",
+    0.11351572752999706
+   ],
+   [
+    "LMT",
+    0.06126082905441575
+   ],
+   [
+    "CSCO",
+    0.10154189611539353
+   ],
+   [
+    "FOX",
+    0.07376555162906337
+   ]
+  ],
+  "r": 0.044,
+  "entry": 1298.0,
+  "stop": 1220.19,
+  "target": 1453.62,
+  "days": 1,
+  "last": "2026-12-29",
+  "random_r": 0.067,
+  "settled": false
+ },
+ {
+  "id": "COR Ascending triangle 2026-12-29",
+  "sym": "COR",
+  "kind": "Ascending triangle",
+  "seen": "2026-12-29",
+  "trigger": 366.39,
+  "close": 366.77,
+  "warnings": [
+   "Breakout volume was 0.5 times normal, which is weak"
+  ],
+  "status": "waiting"
+ },
+ {
+  "id": "FITB Falling wedge 2026-12-29",
+  "sym": "FITB",
+  "kind": "Falling wedge",
+  "seen": "2026-12-29",
+  "trigger": 47.01,
+  "close": 47.07,
+  "warnings": [
+   "Breakout volume was 0.5 times normal, which is weak"
+  ],
+  "status": "waiting"
+ },
+ {
+  "id": "TRGP Ascending triangle 2026-12-29",
+  "sym": "TRGP",
+  "kind": "Ascending triangle",
+  "seen": "2026-12-29",
+  "trigger": 316.78,
+  "close": 320.23,
   "warnings": [
    "Breakout volume was 0.6 times normal, which is weak"
   ],
