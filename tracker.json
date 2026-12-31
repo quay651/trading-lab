@@ -60,7 +60,7 @@
   "target": 283.41,
   "days": 5,
   "last": "2026-12-30",
-  "random_r": 0.084,
+  "random_r": 0.083,
   "settled": false
  },
  {
@@ -380,7 +380,7 @@
   "target": 221.0,
   "days": 3,
   "last": "2026-12-30",
-  "random_r": -0.194,
+  "random_r": -0.195,
   "settled": false
  },
  {
@@ -508,7 +508,7 @@
   "target": 239.87,
   "days": 3,
   "last": "2026-12-30",
-  "random_r": -0.264,
+  "random_r": -0.265,
   "settled": false
  },
  {
